@@ -1,2 +1,2 @@
 {"name": "exp2_lora_r64", "synth": true, "train": {"mode": "lora", "rank": 64, "alpha": 64, "dropout": 0.05, "lr": 1e-4, "epochs": 3, "bsz": 4, "grad_accum": 4, "warmup": 0.05, "max_len": 768, "eval_steps": 25},
- "quants": ["Q8_0", "Q4_K_M"], "bench_splits": ["val_iid", "val_topic"]}
+ "quants": ["Q8_0", "Q4_K_M"], "bench_splits": ["val_iid", "val_topic", "val_synth"]}
