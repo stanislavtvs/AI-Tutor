@@ -1,0 +1,36 @@
+{
+ "name": "final",
+ "synth": true,
+ "train": {
+  "mode": "lora",
+  "rank": 64,
+  "alpha": 64,
+  "dropout": 0.05,
+  "lr": 0.0001,
+  "epochs": 3,
+  "bsz": 2,
+  "grad_accum": 8,
+  "warmup": 0.05,
+  "max_len": 768,
+  "eval_steps": 25,
+  "grad_ckpt": true,
+  "time_budget_min": 180
+ },
+ "derived_from": "exp2_lora_r64",
+ "quants": [
+  "Q8_0",
+  "Q6_K",
+  "Q5_K_M",
+  "Q4_K_M"
+ ],
+ "bench_quants": [
+  "Q8_0",
+  "Q6_K",
+  "Q5_K_M"
+ ],
+ "bench_splits": [
+  "val_topic"
+ ],
+ "final_model": true,
+ "final_quant": "auto"
+}

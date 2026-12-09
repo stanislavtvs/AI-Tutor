@@ -1,0 +1,98 @@
+{
+ "experiment_kernels": [
+  "ai-tutor-r16",
+  "ai-tutor-r64full"
+ ],
+ "kernel_status": {
+  "ai-tutor-r16": "complete",
+  "ai-tutor-r64full": "complete"
+ },
+ "experiments_done": true,
+ "choice": {
+  "table": [
+   {
+    "run": "exp2_lora_r64",
+    "quant": "Q8_0",
+    "score": 52.44,
+    "problems": [],
+    "tok_s": 28.63
+   },
+   {
+    "run": "exp3_lora_r16_synth",
+    "quant": "Q8_0",
+    "score": 52.37,
+    "problems": [],
+    "tok_s": 32.73
+   },
+   {
+    "run": "exp1_lora_r16",
+    "quant": "Q8_0",
+    "score": 51.48,
+    "problems": [],
+    "tok_s": 41.45
+   },
+   {
+    "run": "exp4_full",
+    "quant": "Q4_K_M",
+    "score": 51.31,
+    "problems": [],
+    "tok_s": 26.06
+   },
+   {
+    "run": "exp4_full",
+    "quant": "Q8_0",
+    "score": 51.0,
+    "problems": [],
+    "tok_s": 41.28
+   },
+   {
+    "run": "exp1_lora_r16",
+    "quant": "Q6_K",
+    "score": 50.98,
+    "problems": [],
+    "tok_s": 26.09
+   },
+   {
+    "run": "exp1_lora_r16",
+    "quant": "Q5_K_M",
+    "score": 50.92,
+    "problems": [],
+    "tok_s": 28.83
+   },
+   {
+    "run": "exp3_lora_r16_synth",
+    "quant": "Q4_K_M",
+    "score": 46.82,
+    "problems": [],
+    "tok_s": 20.27
+   },
+   {
+    "run": "exp1_lora_r16",
+    "quant": "Q4_K_M",
+    "score": 45.78,
+    "problems": [],
+    "tok_s": 20.93
+   },
+   {
+    "run": "exp2_lora_r64",
+    "quant": "Q4_K_M",
+    "score": 43.56,
+    "problems": [],
+    "tok_s": 19.26
+   }
+  ],
+  "best": {
+   "run": "exp2_lora_r64",
+   "quant": "Q8_0",
+   "score": 52.44,
+   "problems": [],
+   "tok_s": 28.63
+  },
+  "final_quant": "Q8_0",
+  "quant_candidates": [
+   "Q8_0",
+   "Q6_K",
+   "Q5_K_M"
+  ]
+ }
+}
