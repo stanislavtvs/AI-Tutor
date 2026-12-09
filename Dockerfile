@@ -18,7 +18,13 @@ RUN chmod +x /entrypoint.sh
 ENV TUTOR_BACKEND=llamacpp \
     MODEL_PATH=/srv/tutor/models/model.gguf \
     LLAMA_URL=http://127.0.0.1:8081 \
-    LLAMA_THREADS=4
+    LLAMA_THREADS=4 \
+    LLAMA_CTX=2048 \
+    FEWSHOT_K=0 \
+    JSON_SCHEMA=1 \
+    MAX_NEW_TOKENS=320 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 EXPOSE 8000
 ENTRYPOINT ["/entrypoint.sh"]

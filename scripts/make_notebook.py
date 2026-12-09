@@ -10,12 +10,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+_ID = iter(range(1000))
+
+
 def md(text):
-    return {"cell_type": "markdown", "metadata": {}, "source": text.strip().splitlines(keepends=True)}
+    return {"cell_type": "markdown", "id": f"c{next(_ID)}", "metadata": {}, "source": text.strip().splitlines(keepends=True)}
 
 
 def code(text):
-    return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
+    return {"cell_type": "code", "id": f"c{next(_ID)}", "metadata": {}, "execution_count": None, "outputs": [],
             "source": text.strip().splitlines(keepends=True)}
 
 
@@ -54,6 +57,16 @@ CONFIGS = "{' '.join(a.configs)}"
 FLAGS = "{flags}"
 """),
         code("""
+import subprocess, socket
+gpu = subprocess.run("nvidia-smi -L", shell=True, capture_output=True, text=True).stdout
+print(gpu or "NO GPU")
+try:
+    socket.gethostbyname("huggingface.co"); print("internet: ok")
+except OSError:
+    print("internet: NO")
+assert gpu, "Нужен GPU: Settings → Accelerator → GPU T4 x2 (аккаунт Kaggle с подтверждённым телефоном)"
+"""),
+        code("""
 !nvidia-smi
 !lscpu | head -15
 !free -g
@@ -66,11 +79,19 @@ import glob, subprocess, pathlib
 subprocess.run("rm -rf /kaggle/repo", shell=True)
 rc = subprocess.run(f"git clone -q {REPO_URL} /kaggle/repo && cd /kaggle/repo && git checkout -q {REPO_REF}", shell=True).returncode
 if rc != 0:
-    src = sorted(glob.glob("/kaggle/input/**/src-*.tar.gz", recursive=True))
-    src = [s for s in src if REPO_REF[:7] in s] or src
-    print("git clone failed, using source archive:", src[-1])
-    pathlib.Path("/kaggle/repo").mkdir()
-    subprocess.run(f"tar xzf {src[-1]} -C /kaggle/repo", shell=True, check=True)
+    # Kaggle распаковывает архив датасета: ищем каталог с файлом COMMIT нужного коммита
+    marks = [p for p in glob.glob("/kaggle/input/**/COMMIT", recursive=True)
+             if open(p).read().strip() == REPO_REF]
+    tars = glob.glob("/kaggle/input/**/src-*.tar.gz", recursive=True)
+    if marks:
+        print("git clone failed, using source dataset:", marks[0])
+        subprocess.run(f"cp -r {pathlib.Path(marks[0]).parent} /kaggle/repo", shell=True, check=True)
+    elif tars:
+        print("git clone failed, using source archive:", tars[-1])
+        pathlib.Path("/kaggle/repo").mkdir()
+        subprocess.run(f"tar xzf {tars[-1]} -C /kaggle/repo", shell=True, check=True)
+    else:
+        raise SystemExit("no source: git clone failed and no ai-tutor-src dataset for " + REPO_REF)
 print(open("/kaggle/repo/COMMIT").read() if pathlib.Path("/kaggle/repo/COMMIT").exists() else subprocess.getoutput("cd /kaggle/repo && git log -1 --oneline"))
 """),
         code("""

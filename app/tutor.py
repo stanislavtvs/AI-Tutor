@@ -103,10 +103,11 @@ def reference_json(row: dict) -> str:
 ANSWER_SCHEMA = {
     "type": "object",
     "properties": {
-        "diagnosis": {"type": "string", "minLength": 5},
-        "hint_steps": {"type": "array", "items": {"type": "string", "minLength": 3},
+        # maxLength — страховка от зацикливания: строка не может расти бесконечно
+        "diagnosis": {"type": "string", "minLength": 5, "maxLength": 400},
+        "hint_steps": {"type": "array", "items": {"type": "string", "minLength": 3, "maxLength": 300},
                        "minItems": 2, "maxItems": 4},
-        "check_question": {"type": "string", "minLength": 5},
+        "check_question": {"type": "string", "minLength": 5, "maxLength": 300},
     },
     "required": ["diagnosis", "hint_steps", "check_question"],
     "additionalProperties": False,
@@ -255,6 +256,9 @@ class LlamaCppBackend:
 BACKENDS = {"rule": RuleBackend, "hf": HFBackend, "llamacpp": LlamaCppBackend}
 
 
+MAX_FIELD = {"task": 2500, "correct_answer": 200, "student_answer": 200}
+
+
 class Tutor:
     def __init__(self, backend: str | None = None, fewshot_k: int | None = None):
         name = backend or os.getenv("TUTOR_BACKEND", "rule")
@@ -269,6 +273,8 @@ class Tutor:
         Формат сломан или модель недоступна → безопасный ответ на языке записи
         (лучше общий ответ, чем пустой JSON, который гарантированно даёт 0).
         """
+        # очень длинный ввод не должен переполнить контекст llama-server
+        row = {**row, **{k: str(row.get(k, ""))[:MAX_FIELD.get(k, 200)] for k in MAX_FIELD}}
         try:
             raw = self.backend.generate(row, self.fewshot)
         except Exception as exc:  # noqa: BLE001 — таймаут/ошибка llama-server
