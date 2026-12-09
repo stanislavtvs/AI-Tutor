@@ -1,0 +1,19 @@
+# Контекст сборки: только то, что копирует Dockerfile (app, prompts, data/train.csv, models, docker, requirements.txt)
+.git
+.venv
+runs
+logs
+experiments
+reports
+checkpoints
+data/sft
+data/synthetic
+kaggle
+training
+scripts
+tests
+docs
+bench
+**/__pycache__
+*.md
+!models/

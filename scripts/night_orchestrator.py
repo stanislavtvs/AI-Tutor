@@ -36,6 +36,18 @@ def log(msg: str) -> None:
         f.write(line + "\n")
 
 
+def journal(msg: str) -> None:
+    """Короткая запись этапа в PROGRESS.md (раздел «Автожурнал оркестратора»)."""
+    p = ROOT / "PROGRESS.md"
+    text = p.read_text(encoding="utf-8")
+    head = "## Автожурнал оркестратора"
+    if head not in text:
+        text += f"\n{head}\n\n"
+    text += f"- {time.strftime('%Y-%m-%d %H:%M')} — {msg}\n"
+    p.write_text(text, encoding="utf-8")
+    log("JOURNAL: " + msg)
+
+
 def load() -> dict:
     return json.loads(STATE.read_text()) if STATE.exists() else {}
 
@@ -170,7 +182,7 @@ def launch_final(choice: dict) -> str:
              "quants": ["Q8_0", "Q6_K", "Q5_K_M", "Q4_K_M"], "bench_quant": choice["final_quant"],
              "bench_splits": ["val_topic"], "final_model": True, "final_quant": choice["final_quant"]}
     (ROOT / "configs" / "final.json").write_text(json.dumps(final, indent=1, ensure_ascii=False) + "\n")
-    git_commit_push(["configs/final.json", "experiments", "EXPERIMENTS_TABLE.md"],
+    git_commit_push(["configs/final.json", "experiments", "EXPERIMENTS_TABLE.md", "PROGRESS.md"],
                     f"Final config: {best_run}, {choice['final_quant']}")
     r = run(["scripts/kaggle_push.sh", "ai-tutor-final", "configs/final.json", "--", "--final", "--bench-n", "60"],
             check=False, timeout=1800)
@@ -180,11 +192,8 @@ def launch_final(choice: dict) -> str:
     return "ai-tutor-final"
 
 
-def docker_and_bench(kernel: str, quant: str) -> None:
-    out = ROOT / "runs" / kernel
-    gg = out / "model.gguf"
-    if not gg.exists():
-        gg = next(out.glob(f"runs/final/gguf/model-{quant.lower()}.gguf"))
+def docker_and_bench(gg: Path) -> None:
+    log(f"model for image: {gg}")
     (ROOT / "models").mkdir(exist_ok=True)
     shutil.copy(gg, ROOT / "models" / "model.gguf")
     run(["sha256sum", "models/model.gguf"])
@@ -236,6 +245,7 @@ def main() -> None:
                     log(f"eval {k} failed: {exc!r}")
         st["experiments_done"] = True
         save(st)
+        journal("эксперименты Kaggle: " + ", ".join(f"{k}={v}" for k, v in res.items()))
     ok_kernels = [k for k, s in st["kernel_status"].items() if s == "complete"]
     if not ok_kernels:
         raise SystemExit("ALL EXPERIMENT KERNELS FAILED — see logs/kaggle/")
@@ -251,36 +261,73 @@ def main() -> None:
         log("choice: " + json.dumps(st["choice"]["best"], ensure_ascii=False) + " quant " + st["choice"]["final_quant"])
         (ROOT / "experiments" / "selection.json").write_text(json.dumps(st["choice"], indent=1, ensure_ascii=False))
 
-    # 3. финальное обучение
-    if "final_kernel" not in st:
+    best, quant = st["choice"]["best"], st["choice"]["final_quant"]
+    journal(f"выбор по экспериментам: {best['run']} (score {best['score']}), квантование {quant}")
+    fallback = next((ROOT / "runs").glob(f"*/runs/{best['run']}/gguf/model-{quant.lower()}.gguf"), None)
+
+    # 3. финальное обучение на всех данных (fallback — лучшая модель экспериментов)
+    if "final_kernel" not in st and "final_failed" not in st:
         if time.time() > calendar.timegm(time.strptime(DEADLINE_NEW_TRAINING, "%Y-%m-%dT%H:%M:%SZ")):
-            raise SystemExit("past deadline for new training — use the best experiment model")
-        st["final_kernel"] = launch_final(st["choice"])
+            st["final_failed"] = "past deadline for new training"
+        else:
+            try:
+                st["final_kernel"] = launch_final(st["choice"])
+                journal("запущено финальное обучение ai-tutor-final (все данные)")
+            except Exception as exc:  # noqa: BLE001
+                st["final_failed"] = f"launch: {exc!r}"
         save(st)
-    if "final_done" not in st:
+    if "final_kernel" in st and "final_done" not in st and "final_failed" not in st:
         res = wait_kernels([st["final_kernel"]], timeout_h=8)
         fetch_logs(st["final_kernel"])
-        if res[st["final_kernel"]] != "complete":
-            raise SystemExit(f"FINAL KERNEL {res} — see logs/kaggle/{st['final_kernel']}")
-        evaluate(st["final_kernel"], ["check", "val_synth"])   # val_iid/val_topic в финале — часть обучения
-        st["final_done"] = True
+        final_gguf = ROOT / "runs" / st["final_kernel"] / "model.gguf"
+        if res[st["final_kernel"]] == "complete":
+            try:
+                evaluate(st["final_kernel"], ["check", "val_synth"])  # val_iid/val_topic в финале — часть обучения
+            except Exception as exc:  # noqa: BLE001
+                log(f"final eval failed: {exc!r}")
+        if res[st["final_kernel"]] == "complete" and final_gguf.exists():
+            st["final_done"] = True
+            nb = ROOT / "kaggle" / "kernels" / st["final_kernel"] / "notebook.ipynb"
+            if nb.exists():
+                shutil.copy(nb, ROOT / "kaggle" / "ai-tutor-train.ipynb")
+            journal(f"финальное обучение завершено, model.gguf sha256 в runs/{st['final_kernel']}/model.gguf.sha256")
+        else:
+            st["final_failed"] = f"final kernel {res}"
         save(st)
+    if "final_failed" in st:
+        journal(f"финал не получен ({st['final_failed']}) — в образ идёт лучшая модель экспериментов {fallback}")
 
     # 4. Docker + официальный бенч на полном check.csv
     if "bench_done" not in st:
-        docker_and_bench(st["final_kernel"], st["choice"]["final_quant"])
+        gg = ROOT / "runs" / st["final_kernel"] / "model.gguf" if st.get("final_done") else fallback
+        if gg is None or not gg.exists():
+            raise SystemExit("no GGUF for the image")
+        docker_and_bench(gg)
         st["bench_done"] = True
         save(st)
-        git_commit_push(["BENCH_REPORT.md", "reports", "experiments", "EXPERIMENTS_TABLE.md"],
-                        "Final model: BENCH_REPORT on full check.csv")
+        journal("образ собран, полный официальный бенч на check.csv выполнен → BENCH_REPORT.md")
+        git_commit_push(["BENCH_REPORT.md", "reports", "experiments", "EXPERIMENTS_TABLE.md", "PROGRESS.md",
+                         "kaggle/ai-tutor-train.ipynb"], "Final model: BENCH_REPORT on full check.csv")
+    journal("оркестратор завершил все этапы; релиз и заявка — за владельцем")
+    git_commit_push(["PROGRESS.md"], "Progress: orchestrator done")
     log("ORCHESTRATOR DONE")
 
 
 if __name__ == "__main__":
+    import fcntl
+    _lock = open(ROOT / "logs" / "orchestrator.lock", "w")
+    try:
+        fcntl.flock(_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit("another orchestrator is running")
     try:
         main()
     except SystemExit:
         raise
     except Exception as exc:  # noqa: BLE001
         log(f"ORCHESTRATOR FAILED: {exc!r}")
+        try:
+            journal(f"ОСТАНОВКА: {exc!r} — нужен разбор (logs/orchestrator.log)")
+        except Exception:  # noqa: BLE001
+            pass
         raise
