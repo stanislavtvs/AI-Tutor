@@ -31,8 +31,15 @@ def download(kernel: str) -> Path:
     dst = RUNS / kernel
     if not (dst / "results.json").exists():
         dst.mkdir(parents=True, exist_ok=True)
-        subprocess.run([KAGGLE, "kernels", "output", f"kirichenkostanislav/{kernel}", "-p", str(dst), "-o", "-q"],
-                       check=True)
+        for attempt in range(12):   # Kaggle API отвечает 429 при частых запросах
+            r = subprocess.run([KAGGLE, "kernels", "output", f"kirichenkostanislav/{kernel}", "-p", str(dst), "-o", "-q"],
+                               capture_output=True, text=True)
+            if (dst / "results.json").exists():
+                break
+            print(f"download attempt {attempt}: {(r.stdout + r.stderr)[-300:]}", flush=True)
+            time.sleep(300)
+        else:
+            raise RuntimeError(f"cannot download output of {kernel}")
     return dst
 
 

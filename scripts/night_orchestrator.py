@@ -75,7 +75,7 @@ def wait_kernels(kernels: list[str], timeout_h: float = 10) -> dict:
                 res[k] = "error"
         if len(res) == len(kernels):
             return res
-        time.sleep(120)
+        time.sleep(300)   # бережём лимит запросов Kaggle API
     for k in kernels:
         res.setdefault(k, "timeout")
     return res
@@ -84,7 +84,12 @@ def wait_kernels(kernels: list[str], timeout_h: float = 10) -> dict:
 def fetch_logs(kernel: str) -> None:
     d = ROOT / "logs" / "kaggle" / kernel
     d.mkdir(parents=True, exist_ok=True)
-    run([KAGGLE, "kernels", "output", f"{USER}/{kernel}", "-p", str(d), "-o", "-q"], check=False)
+    for _ in range(10):
+        r = run([KAGGLE, "kernels", "output", f"{USER}/{kernel}", "-p", str(d), "-o", "-q",
+                 "--file-pattern", r"(\.log|\.json|\.jsonl|\.html)$"], check=False)
+        if "429" not in r.stdout + r.stderr and "rate limit" not in (r.stdout + r.stderr).lower():
+            return
+        time.sleep(300)
 
 
 def evaluate(kernel: str, splits: list[str] | None = None) -> None:
