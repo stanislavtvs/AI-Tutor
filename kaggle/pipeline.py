@@ -31,6 +31,8 @@ WORK = Path(os.getenv("WORK_DIR", "/kaggle/working"))
 LLAMA_TAG = "b13075"                      # та же версия, что в базовом образе организатора
 MODEL_ID = "Qwen/Qwen3.5-0.8B"
 LOGS = WORK / "logs"
+# тяжёлые служебные файлы — вне /kaggle/working, чтобы не попадать в Output даже при сбое
+SCRATCH = Path(os.getenv("SCRATCH_DIR", "/tmp/aitutor"))
 STATE = WORK / "state.json"
 
 
@@ -90,8 +92,8 @@ def env_info() -> dict:
 
 
 def setup_llama() -> Path:
-    src = WORK / "llama-src"
-    binroot = WORK / "llama-bin"
+    src = SCRATCH / "llama-src"
+    binroot = SCRATCH / "llama-bin"
     if not (src / "convert_hf_to_gguf.py").exists():
         sh(f"git clone -q --depth 1 --branch {LLAMA_TAG} https://github.com/ggml-org/llama.cpp {src}")
         sh(f"{sys.executable} -m pip install -q --no-deps {src}/gguf-py")
@@ -136,7 +138,9 @@ def train(cfgs: list[dict], model_dir: str) -> None:
                 log(f"[{cfg['name']}] ... {tail[-200:]}")
             if p.returncode != 0:
                 print(logf.read_text()[-6000:])
-                raise RuntimeError(f"training {cfg['name']} failed")
+                log(f"!!! training {cfg['name']} FAILED — продолжаю с остальными конфигами")
+                mark(f"failed:{cfg['name']}")
+                continue
             mark(f"trained:{cfg['name']}")
             log(f"trained {cfg['name']}")
 
@@ -149,7 +153,7 @@ def export(cfg: dict, bindir: Path) -> dict:
     f16 = gdir / "model-f16.gguf"
     logf = LOGS / f"export_{name}.log"
     if not f16.exists():
-        sh(f"{sys.executable} {WORK}/llama-src/convert_hf_to_gguf.py {run}/merged --outtype f16 --outfile {f16}", logf)
+        sh(f"{sys.executable} {SCRATCH}/llama-src/convert_hf_to_gguf.py {run}/merged --outtype f16 --outfile {f16}", logf)
     out = {}
     for q in cfg.get("quants", ["Q8_0"]):
         dst = gdir / f"model-{q.lower()}.gguf"
@@ -159,6 +163,8 @@ def export(cfg: dict, bindir: Path) -> dict:
     if not cfg.get("keep_f16", False):
         f16.unlink(missing_ok=True)
     shutil.rmtree(run / "checkpoints", ignore_errors=True)   # промежуточные чекпойнты не нужны в Output
+    if not cfg.get("keep_merged", False):
+        shutil.rmtree(run / "merged", ignore_errors=True)    # HF-веса (1,6 ГБ) — GGUF их полностью заменяет
     return out
 
 
@@ -183,7 +189,7 @@ def cpu_bench(gguf: Path, bindir: Path, data: Path, n: int, tag: str) -> dict:
     out_json = WORK / "eval" / f"{tag}.json"
     try:
         sh(f"{sys.executable} scripts/eval_local.py --data {data} --url http://127.0.0.1:{port} --limit {n} "
-           f"--out {out_json} --tokenizer {WORK}/base-model", logf, env=dict(os.environ, PYTHONPATH=str(REPO)))
+           f"--out {out_json} --tokenizer {SCRATCH}/base-model", logf, env=dict(os.environ, PYTHONPATH=str(REPO)))
     finally:
         srv.terminate()
         srv.wait()
@@ -207,7 +213,8 @@ def main() -> None:
     results = {"env": env_info(), "configs": cfgs, "final": args.final, "runs": {}}
     log(json.dumps(results["env"]))
 
-    model_dir = WORK / "base-model"
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    model_dir = SCRATCH / "base-model"
     if not (model_dir / "config.json").exists():
         from huggingface_hub import snapshot_download
         snapshot_download(MODEL_ID, local_dir=str(model_dir))
@@ -227,16 +234,27 @@ def main() -> None:
     for cfg in cfgs:
         name = cfg["name"]
         run = WORK / "runs" / name
+        if not (run / "train_summary.json").exists():
+            results["runs"][name] = {"failed": True}
+            continue
         r = {"train_summary": json.loads((run / "train_summary.json").read_text())}
-        r["gguf"] = export(cfg, bindir)
+        try:
+            r["gguf"] = export(cfg, bindir)
+        except Exception as exc:  # noqa: BLE001
+            log(f"!!! export {name} failed: {exc}")
+            results["runs"][name] = {**r, "export_failed": str(exc)}
+            continue
         if not args.skip_bench:
             q = cfg.get("bench_quant", "Q8_0")
             for split in cfg.get("bench_splits", ["val_iid", "val_topic"]):
                 f = WORK / "sft_synth" / f"{split}.jsonl"
                 f = f if f.exists() else data_dir_for(cfg) / f"{split}.jsonl"
-                if f.exists():
-                    r[f"cpu_{split}_{q}"] = cpu_bench(Path(r["gguf"][q]["path"]), bindir, f, args.bench_n,
-                                                      f"{name}_{split}_{q}")
+                if f.exists() and q in r["gguf"]:
+                    try:
+                        r[f"cpu_{split}_{q}"] = cpu_bench(Path(r["gguf"][q]["path"]), bindir, f, args.bench_n,
+                                                          f"{name}_{split}_{q}")
+                    except Exception as exc:  # noqa: BLE001 — замер не должен ронять пайплайн
+                        log(f"!!! cpu bench {name}/{split} failed: {exc}")
         results["runs"][name] = r
         (WORK / "results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False, default=str))
 
@@ -249,9 +267,6 @@ def main() -> None:
                                  "size_mb": round((WORK / "model.gguf").stat().st_size / 2**20, 1)}
         (WORK / "model.gguf.sha256").write_text(f"{results['model_gguf']['sha256']}  model.gguf\n")
     (WORK / "results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False, default=str))
-    shutil.rmtree(WORK / "base-model", ignore_errors=True)
-    shutil.rmtree(WORK / "llama-src", ignore_errors=True)
-    shutil.rmtree(WORK / "llama-bin", ignore_errors=True)
     log("DONE")
     print(json.dumps({k: v for k, v in results.items() if k != "configs"}, indent=1, ensure_ascii=False,
                      default=str)[:6000])

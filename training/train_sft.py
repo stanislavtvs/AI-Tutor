@@ -62,6 +62,8 @@ def parse_args():
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--no-merge", action="store_true")
     ap.add_argument("--precision", choices=["auto", "fp16", "bf16", "fp32"], default="auto")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="проверка кода без обучения: eval на 2 примерах и один forward/backward, без шага оптимизатора")
     return ap.parse_args()
 
 
@@ -128,6 +130,8 @@ def main():
 
     train, tstats = build_examples(Path(args.data_dir) / args.train_file, tok, args.max_len)
     evals, estats = build_examples(Path(args.data_dir) / args.eval_file, tok, args.max_len)
+    if args.dry_run:
+        train, evals = train[:2], evals[:2]
     print("train", tstats, "eval", estats, flush=True)
 
     if args.mode == "lora":
@@ -153,13 +157,13 @@ def main():
         per_device_train_batch_size=args.bsz, per_device_eval_batch_size=args.bsz,
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.lr, num_train_epochs=args.epochs, max_steps=args.max_steps,
-        lr_scheduler_type="cosine", warmup_ratio=args.warmup, weight_decay=args.wd,
+        lr_scheduler_type="cosine", warmup_steps=args.warmup, weight_decay=args.wd,  # <1 — доля шагов
         fp16=prec == "fp16", bf16=prec == "bf16",
         logging_steps=5, eval_strategy="steps", eval_steps=args.eval_steps,
         save_strategy="steps", save_steps=args.eval_steps, save_total_limit=2,
         load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False,
         report_to="none", seed=args.seed, dataloader_num_workers=2,
-        remove_unused_columns=False, group_by_length=True, max_grad_norm=1.0,
+        remove_unused_columns=False, max_grad_norm=1.0,
     )
 
     class Monitor(TrainerCallback):
@@ -175,6 +179,17 @@ def main():
 
     trainer = Trainer(model=model, args=targs, train_dataset=train, eval_dataset=evals,
                       data_collator=Collator(tok.pad_token_id), callbacks=[Monitor()])
+    if args.dry_run:
+        print("dry-run eval:", trainer.evaluate(), flush=True)
+        batch = Collator(tok.pad_token_id)(train[:2])
+        loss = trainer.model(**batch).loss
+        loss.backward()
+        n_grad = sum(1 for p in trainer.model.parameters() if p.requires_grad and p.grad is not None
+                     and p.grad.abs().sum() > 0)
+        print(f"dry-run: loss={loss.item():.4f}, trainable params with nonzero grad: {n_grad}", flush=True)
+        assert n_grad > 0
+        print("DRY RUN OK (веса не обновлялись и не сохранялись)", flush=True)
+        return
     # проверка, что параметры действительно обновляются
     probe_name, probe = next((n, p) for n, p in model.named_parameters() if p.requires_grad)
     before = probe.detach().float().clone()

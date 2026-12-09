@@ -105,6 +105,8 @@ print(open("/kaggle/repo/COMMIT").read() if pathlib.Path("/kaggle/repo/COMMIT").
 import json, pathlib
 res = json.loads(pathlib.Path("/kaggle/working/results.json").read_text())
 for name, r in res["runs"].items():
+    if "train_summary" not in r or "gguf" not in r:
+        print(name, "FAILED", r); continue
     ts = r["train_summary"]
     print(name, "eval_loss:", ts["final_eval"].get("eval_loss"), "train_runtime_s:", ts["train_metrics"].get("train_runtime"))
     for k, v in r.items():
