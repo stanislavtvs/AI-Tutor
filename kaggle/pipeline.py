@@ -124,7 +124,7 @@ def train(cfgs: list[dict], model_dir: str) -> None:
             args = " ".join(f"--{k.replace('_', '-')} {v}" if v is not True else f"--{k.replace('_', '-')}"
                             for k, v in cfg.get("train", {}).items() if v is not False)
             cmd = (f"{sys.executable} -m training.train_sft --model {model_dir} --data-dir {data_dir_for(cfg)} "
-                   f"--out {out} {args} --resume")
+                   f"--out {out} --ckpt-dir {SCRATCH}/ckpt/{cfg['name']} {args} --resume")
             env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=str(REPO),
                        TOKENIZERS_PARALLELISM="false")
             logf = LOGS / f"train_{cfg['name']}.log"

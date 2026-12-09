@@ -70,7 +70,7 @@ assert gpu, "Нужен GPU: Settings → Accelerator → GPU T4 x2 (аккау�
 !nvidia-smi
 !lscpu | head -15
 !free -g
-!df -h /kaggle/working
+!df -h /kaggle/working /tmp
 """),
         code("""
 # Исходники: git clone репозитория команды на зафиксированном коммите.

@@ -60,6 +60,7 @@ def parse_args():
     ap.add_argument("--max-steps", type=int, default=-1)
     ap.add_argument("--eval-steps", type=int, default=50)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--ckpt-dir", default=None, help="каталог промежуточных чекпойнтов (по умолчанию OUT/checkpoints)")
     ap.add_argument("--time-budget-min", type=float, default=0,
                     help="мягкая остановка обучения по времени (0 — без ограничения)")
     ap.add_argument("--no-merge", action="store_true")
@@ -179,16 +180,18 @@ def main():
         if hasattr(model, "enable_input_require_grads"):
             model.enable_input_require_grads()
 
+    ckpt_dir = Path(args.ckpt_dir) if args.ckpt_dir else out / "checkpoints"
     steps_per_epoch = math.ceil(len(train) / (args.bsz * args.grad_accum))
     targs = TrainingArguments(
-        output_dir=str(out / "checkpoints"),
+        output_dir=str(ckpt_dir),
+        save_only_model=True,          # без состояния оптимизатора: full FT иначе ~7 ГБ на чекпойнт
         per_device_train_batch_size=args.bsz, per_device_eval_batch_size=args.bsz,
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.lr, num_train_epochs=args.epochs, max_steps=args.max_steps,
         lr_scheduler_type="cosine", warmup_steps=args.warmup, weight_decay=args.wd,  # <1 — доля шагов
         fp16=prec == "fp16", bf16=prec == "bf16",
         logging_steps=5, eval_strategy="steps", eval_steps=args.eval_steps,
-        save_strategy="steps", save_steps=args.eval_steps, save_total_limit=2,
+        save_strategy="steps", save_steps=args.eval_steps, save_total_limit=1,
         load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False,
         report_to="none", seed=args.seed, dataloader_num_workers=2,
         remove_unused_columns=False, max_grad_norm=1.0,
@@ -244,7 +247,7 @@ def main():
     # проверка, что параметры действительно обновляются
     probe_name, probe = next((n, p) for n, p in model.named_parameters() if p.requires_grad)
     before = probe.detach().float().clone()
-    ckpts = sorted((out / "checkpoints").glob("checkpoint-*"))
+    ckpts = sorted(ckpt_dir.glob("checkpoint-*"))
     result = trainer.train(resume_from_checkpoint=bool(args.resume and ckpts))
     delta = (probe.detach().float() - before).abs().max().item()
     metrics = trainer.evaluate()
