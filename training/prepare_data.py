@@ -132,6 +132,15 @@ def main() -> None:
         splits["val_synth"] = [r for r in synth if r["topic"] in held]
         splits["train"] += [r for r in synth if r["topic"] not in held]
 
+    # защита: ни одна задача из официального check.csv не должна попасть ни в один сплит
+    check_csv = ROOT / "data" / "check.csv"
+    if check_csv.exists():
+        with check_csv.open(encoding="utf-8") as f:
+            check_tasks = {" ".join(r["task"].split()) for r in csv.DictReader(f)}
+        overlap = [r["id"] for rows in splits.values() for r in rows if " ".join(r["task"].split()) in check_tasks]
+        if overlap:
+            raise SystemExit(f"check.csv tasks found in training data: {overlap[:10]}")
+
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     stats = {"train_csv_sha256": sha256(train_csv), "final": args.final,
