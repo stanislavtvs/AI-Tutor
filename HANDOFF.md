@@ -41,3 +41,15 @@ docker build --build-arg BASE_IMAGE=ai-hackathon-base:arm64-local -t ai-tutor:de
 * `origin` = https://github.com/stanislavtvs/AI-Tutor.git (push пока без учётных данных), `upstream` = организаторы.
 * Коммиты от `stanislavtvs <stanislavtvs@users.noreply.github.com>` (личный email в публичный репозиторий не пишем).
 * Не коммитить: модели, чекпойнты, `.venv`, `logs/`, `data/sft/`.
+
+## Ночной оркестратор
+
+* Запущен отвязанно от Claude (`setsid nohup`, PPID 1), один экземпляр (flock `logs/orchestrator.lock`):
+  `setsid nohup .venv/bin/python scripts/night_orchestrator.py --kernels ai-tutor-r16 ai-tutor-r64full >> logs/orchestrator.stdout 2>&1 < /dev/null &`
+* Проверка: `pgrep -af night_orchestrator`, `tail logs/orchestrator.log`, раздел «Автожурнал» в PROGRESS.md,
+  состояние `experiments/orchestrator_state.json` (повторный запуск продолжает с места остановки).
+* Этапы: ждёт оба Kaggle-ноутбука (опрос раз в 5 мин) → скачивает и оценивает все GGUF → выбирает конфиг и
+  квантование (`experiments/selection.json`) → коммит + push + запуск `ai-tutor-final` (`--final`, все данные; не позже
+  10.12 18:00 UTC+5) → ждёт → `models/model.gguf` → Docker (arm64-аналог базы) в лимитах → официальный бенч на полном
+  `check.csv` → `BENCH_REPORT.md` → коммит + push. Если финал упал/не успел — в образ идёт лучшая модель экспериментов.
+* НЕ делает: релиз, отправку формы, изменение доступа к Kaggle-ноутбуку.
