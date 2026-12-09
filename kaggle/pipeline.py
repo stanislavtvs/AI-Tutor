@@ -104,7 +104,11 @@ def setup_llama() -> Path:
     return bindir
 
 
-def train(cfgs: list[dict], model_dir: str, data_dir: Path) -> None:
+def data_dir_for(cfg: dict) -> Path:
+    return WORK / ("sft_synth" if cfg.get("synth", True) else "sft_official")
+
+
+def train(cfgs: list[dict], model_dir: str) -> None:
     """Конфиги обучаются параллельно, по одному на GPU (T4 x2)."""
     import torch
     n_gpu = max(1, torch.cuda.device_count())
@@ -117,7 +121,7 @@ def train(cfgs: list[dict], model_dir: str, data_dir: Path) -> None:
             out.mkdir(parents=True, exist_ok=True)
             args = " ".join(f"--{k.replace('_', '-')} {v}" if v is not True else f"--{k.replace('_', '-')}"
                             for k, v in cfg.get("train", {}).items() if v is not False)
-            cmd = (f"{sys.executable} -m training.train_sft --model {model_dir} --data-dir {data_dir} "
+            cmd = (f"{sys.executable} -m training.train_sft --model {model_dir} --data-dir {data_dir_for(cfg)} "
                    f"--out {out} {args} --resume")
             env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=str(REPO),
                        TOKENIZERS_PARALLELISM="false")
@@ -207,13 +211,18 @@ def main() -> None:
     if not (model_dir / "config.json").exists():
         from huggingface_hub import snapshot_download
         snapshot_download(MODEL_ID, local_dir=str(model_dir))
-    data_dir = WORK / "sft"
-    flags = ("--final " if args.final else "") + ("--no-synth" if args.no_synth else "")
-    sh(f"{sys.executable} -m training.prepare_data --out {data_dir} {flags}", LOGS / "prepare_data.log")
-    results["data_stats"] = json.loads((data_dir / "stats.json").read_text())
+    results["data_stats"] = {}
+    for cfg in cfgs:
+        if args.no_synth:
+            cfg["synth"] = False
+        d = data_dir_for(cfg)
+        if d.name not in results["data_stats"]:
+            flags = ("--final " if args.final else "") + ("" if cfg.get("synth", True) else "--no-synth")
+            sh(f"{sys.executable} -m training.prepare_data --out {d} {flags}", LOGS / "prepare_data.log")
+            results["data_stats"][d.name] = json.loads((d / "stats.json").read_text())
 
     bindir = setup_llama()
-    train(cfgs, str(model_dir), data_dir)
+    train(cfgs, str(model_dir))
 
     for cfg in cfgs:
         name = cfg["name"]
@@ -223,7 +232,8 @@ def main() -> None:
         if not args.skip_bench:
             q = cfg.get("bench_quant", "Q8_0")
             for split in cfg.get("bench_splits", ["val_iid", "val_topic"]):
-                f = data_dir / f"{split}.jsonl"
+                f = WORK / "sft_synth" / f"{split}.jsonl"
+                f = f if f.exists() else data_dir_for(cfg) / f"{split}.jsonl"
                 if f.exists():
                     r[f"cpu_{split}_{q}"] = cpu_bench(Path(r["gguf"][q]["path"]), bindir, f, args.bench_n,
                                                       f"{name}_{split}_{q}")
