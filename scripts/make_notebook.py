@@ -60,7 +60,18 @@ FLAGS = "{flags}"
 !df -h /kaggle/working
 """),
         code("""
-!rm -rf /kaggle/repo && git clone -q $REPO_URL /kaggle/repo && cd /kaggle/repo && git checkout -q $REPO_REF && git log -1 --oneline
+# Исходники: git clone репозитория команды на зафиксированном коммите.
+# Резерв (пока GitHub недоступен): архив того же коммита из приватного датасета Kaggle ai-tutor-src.
+import glob, subprocess, pathlib
+subprocess.run("rm -rf /kaggle/repo", shell=True)
+rc = subprocess.run(f"git clone -q {REPO_URL} /kaggle/repo && cd /kaggle/repo && git checkout -q {REPO_REF}", shell=True).returncode
+if rc != 0:
+    src = sorted(glob.glob("/kaggle/input/**/src-*.tar.gz", recursive=True))
+    src = [s for s in src if REPO_REF[:7] in s] or src
+    print("git clone failed, using source archive:", src[-1])
+    pathlib.Path("/kaggle/repo").mkdir()
+    subprocess.run(f"tar xzf {src[-1]} -C /kaggle/repo", shell=True, check=True)
+print(open("/kaggle/repo/COMMIT").read() if pathlib.Path("/kaggle/repo/COMMIT").exists() else subprocess.getoutput("cd /kaggle/repo && git log -1 --oneline"))
 """),
         code("""
 !pip install -q -r /kaggle/repo/kaggle/requirements-kaggle.txt 2>&1 | tail -3

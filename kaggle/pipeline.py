@@ -85,7 +85,7 @@ def env_info() -> dict:
     try:
         info["git_commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
     except Exception:  # noqa: BLE001
-        info["git_commit"] = None
+        info["git_commit"] = (REPO / "COMMIT").read_text().strip() if (REPO / "COMMIT").exists() else None
     return info
 
 
