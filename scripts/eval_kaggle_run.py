@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -56,7 +57,7 @@ def wait_health(port: int, timeout: float = 120) -> float:
 
 def eval_gguf(job) -> dict:
     gguf, run, quant, splits, slot = job
-    port = 8100 + slot
+    port = int(os.environ.get("EVAL_PORT_BASE", "8100")) + slot
     outdir = EXP / run / quant
     outdir.mkdir(parents=True, exist_ok=True)
     todo = [s for s in splits if not (outdir / f"{s}.json").exists()]
