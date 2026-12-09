@@ -1,0 +1,2 @@
+{"name": "smoke", "train": {"mode": "lora", "rank": 8, "alpha": 16, "lr": 2e-4, "max_steps": 6, "eval_steps": 3, "bsz": 4, "grad_accum": 1},
+ "quants": ["Q8_0"], "bench_splits": ["val_iid"]}

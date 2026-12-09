@@ -1,0 +1,11 @@
+# Версии, проверенные локально (torch берётся из образа Kaggle)
+transformers==5.27.0
+peft==0.22.0
+accelerate==1.16.0
+huggingface_hub==2.6.0
+safetensors==0.8.0
+tokenizers==0.23.3
+sacrebleu==2.6.0
+sentencepiece
+protobuf
+requests

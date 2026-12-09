@@ -18,10 +18,11 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.guard import repair
 from app.leak import is_same_answer, leaks_answer
 
 ROOT = Path(__file__).resolve().parent.parent
-SYSTEM_PROMPT = (ROOT / "prompts" / "system.txt").read_text(encoding="utf-8")
+SYSTEM_PROMPT = (ROOT / "prompts" / "system.txt").read_text(encoding="utf-8").strip()
 DEFAULT_MODEL_ID = "Qwen/Qwen3.5-0.8B"
 
 
@@ -62,20 +63,54 @@ def load_fewshot(path: Path | None = None, k: int = 2) -> list[dict]:
     return picked
 
 
+def student_is_right(row: dict) -> bool:
+    return is_same_answer(row["student_answer"], row["correct_answer"])
+
+
 def user_message(row: dict) -> str:
+    """Один и тот же формат при обучении (training/prepare_data.py) и в сервисе.
+
+    Верность ответа ученика вычисляется сравнением со столбцом correct_answer —
+    это входные данные, никаких полей из разметки (is_correct, error_type) модель не видит.
+    """
+    verdict = "верный" if student_is_right(row) else "неверный"
     return (
         f"Язык: {row['language']}\nПредмет: {row['subject']}\n"
         f"Задача: {row['task']}\nВерный ответ: {row['correct_answer']}\n"
-        f"Ответ ученика: {row['student_answer']}"
+        f"Ответ ученика: {row['student_answer']} ({verdict})"
     )
 
 
+def split_hints(text: str) -> list[str]:
+    """Шаги в CSV разделены « | »; модуль |ΔH| и т. п. внутри шага не режем."""
+    parts = [p.strip() for p in re.split(r"\s\|\s", text) if p.strip()]
+    return parts
+
+
+def reference_dict(row: dict) -> dict:
+    return {
+        "diagnosis": row["ref_diagnosis"].strip(),
+        "hint_steps": split_hints(row["ref_hints"]),
+        "check_question": row["ref_check"].strip(),
+    }
+
+
 def reference_json(row: dict) -> str:
-    return json.dumps({
-        "diagnosis": row["ref_diagnosis"],
-        "hint_steps": [s.strip() for s in row["ref_hints"].split("|") if s.strip()],
-        "check_question": row["ref_check"],
-    }, ensure_ascii=False)
+    return json.dumps(reference_dict(row), ensure_ascii=False)
+
+
+# JSON-схема ответа: llama-server превращает её в грамматику (constrained decoding)
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "diagnosis": {"type": "string", "minLength": 5},
+        "hint_steps": {"type": "array", "items": {"type": "string", "minLength": 3},
+                       "minItems": 2, "maxItems": 4},
+        "check_question": {"type": "string", "minLength": 5},
+    },
+    "required": ["diagnosis", "hint_steps", "check_question"],
+    "additionalProperties": False,
+}
 
 
 def build_messages(row: dict, fewshot: list[dict]) -> list[dict]:
@@ -106,14 +141,24 @@ def parse_answer(raw: str) -> TutorAnswer | None:
                        str(data.get("check_question", "")).strip())
 
 
+_MD = re.compile(r"[*_`#]+")
+
+
+def _clean(text: str) -> str:
+    text = _MD.sub("", str(text)).replace("\n", " ")
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def remove_leaks(ans: TutorAnswer, row: dict) -> TutorAnswer:
-    """Страховка: выкидываем подсказки, где модель всё-таки назвала ответ."""
-    if is_same_answer(row["student_answer"], row["correct_answer"]):
-        return ans
-    correct, task = row["correct_answer"], row["task"]
-    hints = [h for h in ans.hint_steps if not leaks_answer(h, correct, task)]
-    diagnosis = ans.diagnosis if not leaks_answer(ans.diagnosis, correct, task) else ""
-    check = ans.check_question if not leaks_answer(ans.check_question, correct, task) else ""
+    """Уровни 3–5: структура, строгая проверка утечки и безопасное исправление."""
+    hints = [_clean(h) for h in ans.hint_steps if _clean(h)]
+    # склеиваем дубли и ограничиваем 2–4 шагами
+    seen, uniq = set(), []
+    for h in hints:
+        if h.lower() not in seen:
+            uniq.append(h)
+            seen.add(h.lower())
+    diagnosis, hints, check, _ = repair(_clean(ans.diagnosis), uniq[:4], _clean(ans.check_question), row)
     return TutorAnswer(diagnosis, hints, check)
 
 
@@ -185,15 +230,24 @@ class LlamaCppBackend:
 
         self.requests = requests
         self.url = os.getenv("LLAMA_URL", "http://127.0.0.1:8081") + "/v1/chat/completions"
-        self.max_tokens = int(os.getenv("MAX_NEW_TOKENS", "256"))
+        self.max_tokens = int(os.getenv("MAX_NEW_TOKENS", "320"))
+        self.use_schema = os.getenv("JSON_SCHEMA", "1") == "1"
+        self.timeout = float(os.getenv("LLAMA_TIMEOUT", "25"))
+        self.session = requests.Session()
 
     def generate(self, row: dict, fewshot: list[dict]) -> str:
-        resp = self.requests.post(self.url, timeout=60, json={
+        payload = {
             "messages": build_messages(row, fewshot),
-            "temperature": 0, "max_tokens": self.max_tokens,
+            "temperature": 0, "top_k": 1, "max_tokens": self.max_tokens,
+            "repeat_penalty": 1.0,
             # Qwen3.5 по умолчанию «думает» перед ответом; репетитору это не нужно
             "chat_template_kwargs": {"enable_thinking": False},
-        })
+            "cache_prompt": True,
+        }
+        if self.use_schema:
+            payload["response_format"] = {"type": "json_schema",
+                                          "json_schema": {"name": "tutor", "schema": ANSWER_SCHEMA}}
+        resp = self.session.post(self.url, timeout=self.timeout, json=payload)
         resp.raise_for_status()
         return resp.json()["choices"][0]["message"]["content"]
 
@@ -205,13 +259,22 @@ class Tutor:
     def __init__(self, backend: str | None = None, fewshot_k: int | None = None):
         name = backend or os.getenv("TUTOR_BACKEND", "rule")
         self.backend = BACKENDS[name]()
-        k = int(os.getenv("FEWSHOT_K", "2")) if fewshot_k is None else fewshot_k
+        # дообученной модели примеры в промпте не нужны: короткий промпт = быстрее на CPU
+        k = int(os.getenv("FEWSHOT_K", "0")) if fewshot_k is None else fewshot_k
         self.fewshot = load_fewshot(k=k)
 
     def answer(self, row: dict) -> tuple[TutorAnswer | None, str]:
-        """Возвращает (разобранный ответ или None, сырой текст модели)."""
-        raw = self.backend.generate(row, self.fewshot)
+        """Возвращает (разобранный ответ или None, сырой текст модели).
+
+        Формат сломан или модель недоступна → безопасный ответ на языке записи
+        (лучше общий ответ, чем пустой JSON, который гарантированно даёт 0).
+        """
+        try:
+            raw = self.backend.generate(row, self.fewshot)
+        except Exception as exc:  # noqa: BLE001 — таймаут/ошибка llama-server
+            raw = f"ERROR: {exc}"
         parsed = parse_answer(raw)
-        if parsed is not None:
-            parsed = remove_leaks(parsed, row)
+        if parsed is None:
+            parsed = TutorAnswer("", [], "")
+        parsed = remove_leaks(parsed, row)
         return parsed, raw

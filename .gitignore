@@ -6,3 +6,11 @@ models/*
 !models/.gitkeep
 *.gguf
 *.safetensors
+.venv/
+logs/
+data/sft/
+runs/
+checkpoints/
+models/*.gguf
+experiments/**/*.gguf
+*.tmp
