@@ -1,2 +1,1 @@
-{"name": "exp3_lora_r16_synth", "synth": true, "train": {"mode": "lora", "rank": 16, "alpha": 32, "dropout": 0.05, "lr": 2e-4, "epochs": 3, "bsz": 4, "grad_accum": 4, "warmup": 0.05, "max_len": 768, "eval_steps": 25},
- "quants": ["Q8_0", "Q4_K_M"], "bench_splits": ["val_iid", "val_topic", "val_synth"]}
+{"name": "exp3_lora_r16_synth", "synth": true, "train": {"mode": "lora", "rank": 16, "alpha": 32, "dropout": 0.05, "lr": 0.0002, "epochs": 3, "bsz": 2, "grad_accum": 8, "warmup": 0.05, "max_len": 768, "eval_steps": 25, "grad_ckpt": true, "time_budget_min": 110}, "quants": ["Q8_0", "Q4_K_M"], "bench_splits": ["val_iid", "val_topic", "val_synth"]}

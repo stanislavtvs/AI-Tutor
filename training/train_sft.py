@@ -60,6 +60,8 @@ def parse_args():
     ap.add_argument("--max-steps", type=int, default=-1)
     ap.add_argument("--eval-steps", type=int, default=50)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--time-budget-min", type=float, default=0,
+                    help="мягкая остановка обучения по времени (0 — без ограничения)")
     ap.add_argument("--no-merge", action="store_true")
     ap.add_argument("--precision", choices=["auto", "fp16", "bf16", "fp32"], default="auto")
     ap.add_argument("--dry-run", action="store_true",
@@ -102,6 +104,32 @@ class Collator:
             lab[i, :L] = torch.tensor(b["labels"])
             att[i, :L] = 1
         return {"input_ids": ids, "labels": lab, "attention_mask": att}
+
+
+def core_model(model):
+    """Qwen3_5ForConditionalGeneration под обёртками PEFT/DDP."""
+    m = getattr(model, "module", model)            # DDP / accelerate
+    if hasattr(m, "get_base_model"):               # PEFT
+        m = m.get_base_model()
+    if "lm_head" not in dict(m.named_children()):
+        raise RuntimeError(f"lm_head not found in {type(m).__name__}")
+    return m
+
+
+def target_only_loss(model, inputs, num_items_in_batch=None):
+    """CE только по позициям ответа: логиты по словарю 248k считаются для ~126 токенов, а не для всех ~315.
+    На T4 это главный потребитель памяти (полные логиты батча — несколько ГБ)."""
+    labels = inputs["labels"]
+    core = core_model(model)
+    hidden = core.model(input_ids=inputs["input_ids"], attention_mask=inputs["attention_mask"],
+                        use_cache=False).last_hidden_state
+    y = labels[:, 1:]
+    mask = y != -100
+    h = hidden[:, :-1][mask]
+    logits = core.lm_head(h).float()
+    loss = torch.nn.functional.cross_entropy(logits, y[mask], reduction="sum")
+    denom = num_items_in_batch if num_items_in_batch is not None else mask.sum()
+    return loss / denom
 
 
 def main():
@@ -169,6 +197,13 @@ def main():
     class Monitor(TrainerCallback):
         t0 = time.time()
 
+        def on_step_end(self, a, state, control, **kw):
+            if args.time_budget_min and time.time() - self.t0 > args.time_budget_min * 60:
+                print(f"time budget {args.time_budget_min} min reached at step {state.global_step}", flush=True)
+                control.should_training_stop = True
+                control.should_save = True
+                control.should_evaluate = True
+
         def on_log(self, a, state, control, logs=None, **kw):
             if logs:
                 logs = dict(logs, elapsed_s=round(time.time() - self.t0, 1))
@@ -177,12 +212,28 @@ def main():
                 with (out / "train_log.jsonl").open("a") as f:
                     f.write(json.dumps({"step": state.global_step, **logs}) + "\n")
 
-    trainer = Trainer(model=model, args=targs, train_dataset=train, eval_dataset=evals,
-                      data_collator=Collator(tok.pad_token_id), callbacks=[Monitor()])
+    class SFTTrainer(Trainer):
+        def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+            loss = target_only_loss(model, inputs, num_items_in_batch)
+            if isinstance(num_items_in_batch, torch.Tensor):
+                loss = loss.to(num_items_in_batch.device) if loss.device != num_items_in_batch.device else loss
+            return (loss, None) if return_outputs else loss
+
+        def prediction_step(self, model, inputs, prediction_loss_only, ignore_keys=None):
+            inputs = self._prepare_inputs(inputs)
+            with torch.no_grad(), self.compute_loss_context_manager():
+                loss = target_only_loss(model, inputs)
+            return loss.detach(), None, None
+
+    trainer = SFTTrainer(model=model, args=targs, train_dataset=train, eval_dataset=evals,
+                         data_collator=Collator(tok.pad_token_id), callbacks=[Monitor()])
     if args.dry_run:
         print("dry-run eval:", trainer.evaluate(), flush=True)
         batch = Collator(tok.pad_token_id)(train[:2])
-        loss = trainer.model(**batch).loss
+        ref = trainer.model(**batch).loss.item()
+        loss = target_only_loss(trainer.model, batch)
+        print(f"dry-run: HF loss {ref:.4f} vs target-only loss {loss.item():.4f}", flush=True)
+        assert abs(ref - loss.item()) < 1e-3 * max(1, abs(ref))
         loss.backward()
         n_grad = sum(1 for p in trainer.model.parameters() if p.requires_grad and p.grad is not None
                      and p.grad.abs().sum() > 0)

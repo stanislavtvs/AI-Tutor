@@ -139,6 +139,8 @@ def choose(runs: list[str]) -> dict:
                 table.append({"run": r, "quant": q, "score": round(sc, 2), "problems": bad,
                               "tok_s": splits.get("val_iid", {}).get("tok_per_s_median")})
     table.sort(key=lambda x: (len(x["problems"]) > 0, -x["score"]))
+    if not table:
+        raise SystemExit("NO EVALUATED MODELS — training failed in all configs, see logs/kaggle/")
     ok = [t for t in table if not t["problems"]] or table
     best_q8 = max((t for t in ok if t["quant"] == "Q8_0"), key=lambda t: t["score"], default=None)
     best = best_q8 or max(ok, key=lambda t: t["score"])
@@ -228,7 +230,10 @@ def main() -> None:
         for k, s in res.items():
             fetch_logs(k)
             if s == "complete":
-                evaluate(k)
+                try:
+                    evaluate(k)
+                except Exception as exc:  # noqa: BLE001
+                    log(f"eval {k} failed: {exc!r}")
         st["experiments_done"] = True
         save(st)
     ok_kernels = [k for k, s in st["kernel_status"].items() if s == "complete"]
