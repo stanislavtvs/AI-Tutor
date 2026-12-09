@@ -69,6 +69,10 @@ def eval_gguf(job) -> dict:
                                                                        "PATH": "/usr/bin:/bin"})
     try:
         load_s = wait_health(port)
+        props = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/props", timeout=5).read())
+        served = props.get("model_path", "")
+        if Path(served).resolve() != Path(gguf).resolve():   # порт занят чужим сервером — оценка была бы не той модели
+            raise RuntimeError(f"port {port} serves {served}, expected {gguf}")
         (outdir / "load_s.txt").write_text(f"{load_s:.2f}\n")
         for s in todo:
             subprocess.run([PY, str(ROOT / "scripts" / "eval_local.py"), "--data", str(ROOT / SPLIT_FILES[s]),

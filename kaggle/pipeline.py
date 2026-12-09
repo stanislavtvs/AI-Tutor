@@ -174,8 +174,9 @@ def cpu_bench(gguf: Path, bindir: Path, data: Path, n: int, tag: str) -> dict:
     logf = LOGS / f"cpubench_{tag}.log"
     env = dict(os.environ, LD_LIBRARY_PATH=str(bindir))
     t0 = time.time()
-    srv = subprocess.Popen(f"taskset -c 0-3 {bindir}/llama-server -m {gguf} --host 127.0.0.1 --port {port} "
-                           f"-t 4 -c 4096 --log-disable", shell=True, env=env,
+    # без shell: terminate() должен попадать в сам llama-server, иначе следующий замер пойдёт в старую модель
+    srv = subprocess.Popen(["taskset", "-c", "0-3", f"{bindir}/llama-server", "-m", str(gguf), "--host", "127.0.0.1",
+                            "--port", str(port), "-t", "4", "-c", "4096", "--log-disable"], env=env,
                            stdout=logf.open("a"), stderr=subprocess.STDOUT)
     import urllib.request
     load_s = None
@@ -192,7 +193,11 @@ def cpu_bench(gguf: Path, bindir: Path, data: Path, n: int, tag: str) -> dict:
            f"--out {out_json} --tokenizer {SCRATCH}/base-model", logf, env=dict(os.environ, PYTHONPATH=str(REPO)))
     finally:
         srv.terminate()
-        srv.wait()
+        try:
+            srv.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            srv.kill()
+            srv.wait()
     res = json.loads(out_json.read_text())["summary"]
     res["load_s"] = load_s
     return res
