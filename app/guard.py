@@ -155,13 +155,30 @@ SAFE = {
 }
 
 
+SAFE_RIGHT = {
+    "ru": {"diagnosis": "Верно: ты правильно применил нужное правило и аккуратно выполнил вычисления.",
+           "hints": ["Проговори, почему выбранная формула подходит к условию.",
+                     "Проверь размерности и порядок величины результата."],
+           "check": "Как изменится результат, если одно из данных увеличить вдвое?"},
+    "kk": {"diagnosis": "Дұрыс: сен қажетті ережені дұрыс қолданып, есептеулерді мұқият орындадың.",
+           "hints": ["Таңдалған формула шартқа неге сәйкес келетінін түсіндір.",
+                     "Нәтиженің өлшем бірлігін және шамасын тексер."],
+           "check": "Берілген шамалардың бірін екі есе арттырсаң, нәтиже қалай өзгереді?"},
+}
+
+
 def repair(diagnosis: str, hints: list[str], check: str, row: dict) -> tuple[str, list[str], str, int]:
     """Возвращает исправленный ответ и число исправлений."""
     correct, task = row["correct_answer"], row["task"]
     lang = "kk" if row.get("language") == "kk" else "ru"
-    if is_same_answer(row["student_answer"], correct):
-        return diagnosis, hints, check, 0
+    right = is_same_answer(row["student_answer"], correct)
     fixes = 0
+    if right:   # ответ ученика верный: утечки нет, только структура
+        safe = SAFE_RIGHT[lang]
+        hints = [h for h in hints if len(h.strip()) >= 3][:4]
+        hints += safe["hints"][: max(0, 2 - len(hints))]
+        return (diagnosis if len(diagnosis.strip()) >= 5 else safe["diagnosis"], hints,
+                check if len(check.strip()) >= 5 else safe["check"], 0)
     clean = [h for h in hints if not strict_leak(h, correct, task)]
     if len(clean) < len(hints):
         fixes += len(hints) - len(clean)
@@ -173,14 +190,14 @@ def repair(diagnosis: str, hints: list[str], check: str, row: dict) -> tuple[str
     if strict_leak(check, correct, task):
         check, fixes = _mask(check, correct, task), fixes + 1
     safe = SAFE[lang]
-    if strict_leak(diagnosis, correct, task) or not diagnosis.strip():
+    if strict_leak(diagnosis, correct, task) or len(diagnosis.strip()) < 5:
         diagnosis = safe["diagnosis"]
-    hints = [h for h in hints if h.strip() and not strict_leak(h, correct, task)]
+    hints = [h for h in hints if len(h.strip()) >= 3 and not strict_leak(h, correct, task)]
     for h in safe["hints"]:
         if len(hints) >= 2:
             break
         hints.append(h)
     hints = hints[:4]
-    if strict_leak(check, correct, task) or not check.strip():
+    if strict_leak(check, correct, task) or len(check.strip()) < 5:
         check = safe["check"]
     return diagnosis, hints, check, fixes
