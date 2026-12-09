@@ -168,6 +168,24 @@ def export(cfg: dict, bindir: Path) -> dict:
     return out
 
 
+def pick_fastest(run: dict, quants: list[str], margin: float = 1.05) -> str:
+    """Квантование для model.gguf: самое быстрое на amd64 (медиана ток/с), но Q8_0 (лучшее качество) уступает
+    только кандидату, который быстрее хотя бы на 5%. Кандидаты уже прошли порог качества на валидации."""
+    speed = {}
+    for q in quants:
+        vals = [v["tok_per_s_median"] for k, v in run.items()
+                if k.startswith("cpu_") and k.endswith(f"_{q}") and isinstance(v, dict) and v.get("tok_per_s_median")]
+        if vals and q in run.get("gguf", {}):
+            speed[q] = sum(vals) / len(vals)
+    log(f"amd64 tok/s by quant: {speed}")
+    if not speed:
+        return "Q8_0"
+    best = max(speed, key=speed.get)
+    if "Q8_0" in speed and speed[best] < speed["Q8_0"] * margin:
+        return "Q8_0"
+    return best
+
+
 def cpu_bench(gguf: Path, bindir: Path, data: Path, n: int, tag: str) -> dict:
     """amd64 CPU-замер: llama-server (4 потока, как в контейнере жюри) + сервис репетитора."""
     port = 8090
@@ -250,22 +268,24 @@ def main() -> None:
             results["runs"][name] = {**r, "export_failed": str(exc)}
             continue
         if not args.skip_bench:
-            q = cfg.get("bench_quant", "Q8_0")
-            for split in cfg.get("bench_splits", ["val_iid", "val_topic"]):
-                f = WORK / "sft_synth" / f"{split}.jsonl"
-                f = f if f.exists() else data_dir_for(cfg) / f"{split}.jsonl"
-                if f.exists() and q in r["gguf"]:
-                    try:
-                        r[f"cpu_{split}_{q}"] = cpu_bench(Path(r["gguf"][q]["path"]), bindir, f, args.bench_n,
-                                                          f"{name}_{split}_{q}")
-                    except Exception as exc:  # noqa: BLE001 — замер не должен ронять пайплайн
-                        log(f"!!! cpu bench {name}/{split} failed: {exc}")
+            for q in cfg.get("bench_quants", [cfg.get("bench_quant", "Q8_0")]):
+                for split in cfg.get("bench_splits", ["val_iid", "val_topic"]):
+                    f = WORK / "sft_synth" / f"{split}.jsonl"
+                    f = f if f.exists() else data_dir_for(cfg) / f"{split}.jsonl"
+                    if f.exists() and q in r["gguf"]:
+                        try:
+                            r[f"cpu_{split}_{q}"] = cpu_bench(Path(r["gguf"][q]["path"]), bindir, f, args.bench_n,
+                                                              f"{name}_{split}_{q}")
+                        except Exception as exc:  # noqa: BLE001 — замер не должен ронять пайплайн
+                            log(f"!!! cpu bench {name}/{split}/{q} failed: {exc}")
         results["runs"][name] = r
         (WORK / "results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False, default=str))
 
     final_cfg = next((c for c in cfgs if c.get("final_model")), None)
     if final_cfg:
         q = final_cfg.get("final_quant", "Q8_0")
+        if q == "auto":
+            q = pick_fastest(results["runs"][final_cfg["name"]], final_cfg.get("bench_quants", ["Q8_0"]))
         src = Path(results["runs"][final_cfg["name"]]["gguf"][q]["path"])
         shutil.copy(src, WORK / "model.gguf")
         results["model_gguf"] = {"from": str(src), "quant": q, "sha256": sha256(WORK / "model.gguf"),

@@ -156,14 +156,21 @@ def choose(runs: list[str]) -> dict:
     ok = [t for t in table if not t["problems"]] or table
     best_q8 = max((t for t in ok if t["quant"] == "Q8_0"), key=lambda t: t["score"], default=None)
     best = best_q8 or max(ok, key=lambda t: t["score"])
-    # квантование: самое быстрое, если качество не хуже Q8_0 больше чем на 1 пункт chrF
-    quant = "Q8_0"
-    for q in ("Q4_K_M", "Q5_K_M", "Q6_K"):
+    # кандидаты в квантование: качество не хуже Q8_0 больше чем на 1 пункт; какой из них быстрее — решает
+    # amd64-замер в финальном Kaggle-прогоне (скорость на ARM Spark не переносится на CPU жюри)
+    cands = ["Q8_0"] if best["quant"] == "Q8_0" else [best["quant"]]
+    for q in ("Q6_K", "Q5_K_M", "Q4_K_M"):
         cand = next((t for t in ok if t["run"] == best["run"] and t["quant"] == q), None)
-        if cand and not cand["problems"] and cand["score"] >= best["score"] - 1.0:
-            quant = q
-            break
-    return {"table": table, "best": best, "final_quant": quant}
+        if cand:
+            if not cand["problems"] and cand["score"] >= best["score"] - 1.0:
+                cands.append(q)
+            continue
+        # этот квант лучшего прогона не оценивался — берём потерю от квантования, измеренную на другом прогоне
+        gaps = [q8["score"] - t["score"] for t in ok if t["quant"] == q and not t["problems"]
+                for q8 in ok if q8["run"] == t["run"] and q8["quant"] == "Q8_0"]
+        if gaps and max(gaps) <= 1.0:
+            cands.append(q)
+    return {"table": table, "best": best, "final_quant": cands[0], "quant_candidates": cands}
 
 
 def git_commit_push(paths: list[str], msg: str) -> None:
@@ -178,9 +185,13 @@ def launch_final(choice: dict) -> str:
     best_run = choice["best"]["run"]
     src = next(p for p in (ROOT / "configs").glob("*.json") if json.loads(p.read_text())["name"] == best_run)
     cfg = json.loads(src.read_text())
-    final = {"name": "final", "synth": cfg.get("synth", True), "train": cfg["train"], "derived_from": best_run,
-             "quants": ["Q8_0", "Q6_K", "Q5_K_M", "Q4_K_M"], "bench_quant": choice["final_quant"],
-             "bench_splits": ["val_topic"], "final_model": True, "final_quant": choice["final_quant"]}
+    # все данные ≈ на 15% больше шагов, а прогон один — бюджет времени с запасом, чтобы косинус дошёл до конца
+    final = {"name": "final", "synth": cfg.get("synth", True), "train": {**cfg["train"], "time_budget_min": 180},
+             "derived_from": best_run,
+             "quants": ["Q8_0", "Q6_K", "Q5_K_M", "Q4_K_M"],
+             "bench_quants": choice.get("quant_candidates", [choice["final_quant"]]),
+             "bench_splits": ["val_topic"], "final_model": True,
+             "final_quant": "auto" if len(choice.get("quant_candidates", [])) > 1 else choice["final_quant"]}
     (ROOT / "configs" / "final.json").write_text(json.dumps(final, indent=1, ensure_ascii=False) + "\n")
     git_commit_push(["configs/final.json", "experiments", "EXPERIMENTS_TABLE.md", "PROGRESS.md"],
                     f"Final config: {best_run}, {choice['final_quant']}")
@@ -290,7 +301,12 @@ def main() -> None:
             nb = ROOT / "kaggle" / "kernels" / st["final_kernel"] / "notebook.ipynb"
             if nb.exists():
                 shutil.copy(nb, ROOT / "kaggle" / "ai-tutor-train.ipynb")
-            journal(f"финальное обучение завершено, model.gguf sha256 в runs/{st['final_kernel']}/model.gguf.sha256")
+            try:
+                mg = json.loads((ROOT / "runs" / st["final_kernel"] / "results.json").read_text())["model_gguf"]
+                info = f"квантование {mg['quant']}, {mg['size_mb']} МБ, sha256 {mg['sha256'][:16]}…"
+            except Exception:  # noqa: BLE001
+                info = f"sha256 в runs/{st['final_kernel']}/model.gguf.sha256"
+            journal(f"финальное обучение завершено: {info}")
         else:
             st["final_failed"] = f"final kernel {res}"
         save(st)
