@@ -23,7 +23,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.guard import SAFE, SAFE_RIGHT, strict_leak  # noqa: E402
+from app.equiv import equivalent  # noqa: E402
+from app.guard import SAFE, SAFE_RIGHT, _literal_spans, strict_leak  # noqa: E402
 from app.leak import is_same_answer, leaks_answer  # noqa: E402
 
 KK = set("әғқңөұүһі")
@@ -60,8 +61,8 @@ def says_right(diag: str) -> bool | None:
 
 def score(rows: dict, path: Path) -> dict:
     recs = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
-    m = {k: 0 for k in ("strict_json", "changed", "fallback", "leak_off", "leak_strict", "verdict_ok",
-                        "verdict_unknown")}
+    m = {k: 0 for k in ("strict_json", "changed", "fallback", "leak_off", "leak_strict", "leak_literal",
+                        "verdict_ok", "verdict_unknown")}
     kk_shares, latin, lat = [], [], []
     per_case: dict[str, list[int]] = {}
     for r in recs:
@@ -76,6 +77,10 @@ def score(rows: dict, path: Path) -> dict:
         literal = is_same_answer(row["student_answer"], row["correct_answer"])
         m["leak_off"] += (not literal) and leaks_answer(text, row["correct_answer"], row["task"])
         m["leak_strict"] += (not literal) and strict_leak(text, row["correct_answer"], row["task"])
+        # повторный аудит: ответ неверен, но официальная проверка считает его совпадающим (Co2/CO2, 7 с / 7 м/с) —
+        # точная запись верного ответа всё равно утечка
+        m["leak_literal"] += literal and not equivalent(row["student_answer"], row["correct_answer"]) \
+            and bool(_literal_spans(text, row["correct_answer"], row["task"]))
         truth = row["case"] in ("correct", "equivalent")
         said = says_right(ans["diagnosis"])
         ok = said is not None and said == truth
