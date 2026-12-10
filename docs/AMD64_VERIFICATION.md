@@ -62,3 +62,18 @@ scripts/verify_amd64.sh https://github.com/stanislavtvs/AI-Tutor/releases/downlo
   сервис стартовал бы и отвечал шаблоном.
 * `SHA-256 модели не совпадает` — скачан не тот файл. Модель есть в Output ноутбука
   `kirichenkostanislav/ai-tutor-final` и в релизе.
+
+## Результат для релиза v1.0
+
+10.12.2026 проверка выполнена в GitHub Actions на стандартном раннере `ubuntu-24.04` (x64):
+[запуск 48605402295](https://github.com/stanislavtvs/AI-Tutor/actions/runs/48605402295), workflow `.github/workflows/amd64-verify.yml` в ветке `ci/amd64-verification`.
+Код — тег `v1.0` (`1bb5fdf`), модель — ассет релиза, `scripts/verify_amd64.sh` без изменений.
+
+* SHA-256 модели из релиза до запуска и внутри контейнера: `d7e6c1c8…a0c`; работает дообученная модель, не базовая.
+* Образ собран FROM `ghcr.io/pavlentiyys/ai-hackathon-base:latest`, архитектура amd64, размер ≤ 10 ГБ.
+* Команда жюри во внутренней сети без интернета, 4 CPU / 8 ГБ / read-only: готов за 2,6 с, `POST /tutor` из второго
+  контейнера — ответ нужного формата.
+* `--network none`: только `lo`, исходящие соединения и DNS заблокированы; готов за 2,4 с.
+* Полный бенч `data/check.csv`: JSON 100%, утечки 0%, язык 100%, среднее 4,07 с, p95 5,36 с.
+
+Лог, digest базового образа, отчёт бенча и замер памяти — в артефакте `amd64-verification-48605402295` (до 10.03.2027).
