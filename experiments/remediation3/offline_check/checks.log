@@ -1,0 +1,26 @@
+# Офлайн-проверка 2026-12-10 20:19:50 +0500
+image: ai-tutor:remediation3-arm64 (sha256:80dd5c2fd78d4d94f20f357a1b4adbaf6731087ab95b69baa9ff13ddd76066b7)
+expected model sha256 (Kaggle ai-tutor-final): d7e6c1c8920081ba01d8098aadb79c8bb01be609ec787dac71b203c3392baa0c
+service ready in 2.321355509 s
+network mode: none; interfaces in container: lo 
+outbound 1.1.1.1:443 blocked: OSError: [Errno 101] Network is unreachable
+outbound 8.8.8.8:53 blocked: OSError: [Errno 101] Network is unreachable
+DNS huggingface.co blocked: [Errno -3] Temporary failure in name resolution
+DNS api.openai.com blocked: [Errno -3] Temporary failure in name resolution
+DNS github.com blocked: [Errno -3] Temporary failure in name resolution
+network checks: OK
+entrypoint log: Модель: /srv/tutor/models/model.gguf 
+sha256 /srv/tutor/models/model.gguf in container: d7e6c1c8920081ba01d8098aadb79c8bb01be609ec787dac71b203c3392baa0c
+sha256 /opt/models/base.gguf (base model of base image): c09b57af28f8113d31bcff245ae9c02fd0b3c0be3557010cf2ad168efe7a2ce4
+llama-server /props model_path: /srv/tutor/models/model.gguf
+llama-server processes: 1
+Утечки ответа:        0.0%   (цель — 0%)
+Язык записи соблюдён: 100.0%
+Время ответа:         среднее 6.38 с, p95 8.40 с   (лимит в среднем — 10 с)
+
+=== ПРИМЕРЫ (0) ===
+
+Подробности сохранены в /tmp/audit/offline_bench.json
+Отчёт: BENCH_REPORT.md (копия — reports/bench_20261210-153033.md). Закоммитьте BENCH_REPORT.md и приложите его к Google-форме при сдаче.
+container memory: 2.722GiB / 8GiB
+OK: сеть отключена, работает дообученная модель d7e6c1c8920081ba01d8098aadb79c8bb01be609ec787dac71b203c3392baa0c; отчёт — experiments/remediation3/offline_check/BENCH_REPORT_offline.md

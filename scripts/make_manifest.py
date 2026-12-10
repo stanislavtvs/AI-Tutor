@@ -16,9 +16,10 @@ OUT = ROOT / "artifacts_manifest.json"
 PATTERNS = ["models/model.gguf", "runs/*/model.gguf", "runs/*/runs/*/gguf/*.gguf", "runs/*/results.json",
             "data/train.csv", "data/check.csv", "data/synthetic/*.csv", "configs/*.json", "BENCH_REPORT.md",
             "experiments/offline_check/BENCH_REPORT_offline.md", "kaggle/ai-tutor-train.ipynb",
-            "models/model.gguf.sha256", "audit/AUDIT_REPORT.md", "audit/AUDIT_REPORT_02.md", "devsets/*.jsonl",
+            "models/model.gguf.sha256", "audit/AUDIT_REPORT.md", "audit/AUDIT_REPORT_02.md", "audit/AUDIT_REPORT_03.md", "devsets/*.jsonl",
             "experiments/remediation/offline_final/BENCH_REPORT_offline.md",
-            "experiments/remediation2/offline_check/BENCH_REPORT_offline.md"]
+            "experiments/remediation2/offline_check/BENCH_REPORT_offline.md",
+            "experiments/remediation3/offline_check/BENCH_REPORT_offline.md"]
 
 
 def sha256(p: Path) -> str:

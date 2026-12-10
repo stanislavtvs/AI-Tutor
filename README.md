@@ -16,7 +16,7 @@
 | ИИ-инструменты | [`AI_USAGE.md`](AI_USAGE.md) |
 | Офлайн-проверка | `scripts/verify_offline.sh` → [`experiments/offline_check/`](experiments/offline_check): образ без сети, sha256 модели в контейнере, полный бенч |
 | Аудит | [`AUDIT.md`](AUDIT.md) (утверждения → доказательства → команды), правила для агентов — [`AGENTS.md`](AGENTS.md), sha256 артефактов — `artifacts_manifest.json` |
-| Независимые аудиты и исправления | отчёты Codex: первый — [`audit/AUDIT_REPORT.md`](audit/AUDIT_REPORT.md) (CONDITIONAL PASS), повторный — [`audit/AUDIT_REPORT_02.md`](audit/AUDIT_REPORT_02.md); устранение замечаний обоих — [`AUDIT_REMEDIATION.md`](AUDIT_REMEDIATION.md); новые задачи для оценки — `devsets/` |
+| Независимые аудиты и исправления | отчёты Codex: первый — [`audit/AUDIT_REPORT.md`](audit/AUDIT_REPORT.md) (CONDITIONAL PASS), повторный — [`audit/AUDIT_REPORT_02.md`](audit/AUDIT_REPORT_02.md), третья целевая проверка — [`audit/AUDIT_REPORT_03.md`](audit/AUDIT_REPORT_03.md); устранение замечаний — [`AUDIT_REMEDIATION.md`](AUDIT_REMEDIATION.md); новые задачи для оценки — `devsets/` |
 | Проверка на amd64 | [`docs/AMD64_VERIFICATION.md`](docs/AMD64_VERIFICATION.md), `scripts/verify_amd64.sh` — сборка из официального базового образа на x86-64 и полный прогон |
 
 ## Подход

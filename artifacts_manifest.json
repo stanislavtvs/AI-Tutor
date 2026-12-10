@@ -123,7 +123,7 @@
    "bytes": 191
   },
   "BENCH_REPORT.md": {
-   "sha256": "40bbf7ab56232aba2a4b8e32f936ac1189c0cf13ab8f36e59b289a6899fdde5c",
+   "sha256": "00d57571dd0315b9ad088837b7db773ddd59895649a98e1690df42d8f11fb4f5",
    "bytes": 100994
   },
   "experiments/offline_check/BENCH_REPORT_offline.md": {
@@ -145,6 +145,10 @@
   "audit/AUDIT_REPORT_02.md": {
    "sha256": "541e07564aa50be9d011732692436ca89311f6f6219192b280311a50f13c32a9",
    "bytes": 20884
+  },
+  "audit/AUDIT_REPORT_03.md": {
+   "sha256": "5061ab7135d49cfbc8a43a3e9815fcf2228e0b139044c46d367f8da0e625192d",
+   "bytes": 8825
   },
   "devsets/dev.jsonl": {
    "sha256": "c5dedaf99da69a81e38bfd57040e25a560f8179e5a63572cd19543dd5d42d3af",
@@ -168,6 +172,10 @@
   },
   "experiments/remediation2/offline_check/BENCH_REPORT_offline.md": {
    "sha256": "191431c375f465bed9f12986813dd9caa0c985ad539495c4c28c8fd77196216c",
+   "bytes": 100949
+  },
+  "experiments/remediation3/offline_check/BENCH_REPORT_offline.md": {
+   "sha256": "1de2e061dc98f45f2d6db35786f3d287d8cf5c61a36e446d753c3fa625a441e3",
    "bytes": 100949
   }
  }
