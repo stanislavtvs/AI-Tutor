@@ -94,5 +94,8 @@
    "Q6_K",
    "Q5_K_M"
   ]
- }
+ },
+ "final_kernel": "ai-tutor-final",
+ "final_done": true,
+ "bench_done": true
 }
