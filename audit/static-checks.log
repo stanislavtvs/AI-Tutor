@@ -1,0 +1,25 @@
+train.csv check overlap 0
+physics.csv check overlap 0
+chemistry.csv check overlap 0
+Independent exact overlap: 0
+regenerated vs Kaggle copy stats.json True 07f2d1700693815b8905348f23609aeb6df11ec6de783c084970ed0987f3396b
+regenerated vs Kaggle copy train.jsonl True adf01476a0ae2c8421070767ba32d26b0382905a25336c358cd4125d36184c52
+regenerated vs Kaggle copy val_iid.jsonl True bec371807540c6d0636b2bc37717629c2652fc97a7286177f8f038317cbc1af0
+regenerated vs Kaggle copy val_synth.jsonl True e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+regenerated vs Kaggle copy val_topic.jsonl True 451314c30bc4be503c74f448b0536d2cfc5877d4395e4af6af672f0d20122811
+val_iid same messages in train 140 of 140
+val_topic same messages in train 222 of 222
+val_synth same messages in train 0 of 0
+Selection rerun: {'run': 'exp2_lora_r64', 'quant': 'Q8_0', 'score': 52.44, 'problems': [], 'tok_s': 28.63}
+[12:55:44] amd64 tok/s by quant: {'Q8_0': 15.83, 'Q6_K': 17.25, 'Q5_K_M': 16.75}
+Quant rerun: Q6_K
+is_same_answer 34 кПа 34000 Па False
+is_same_answer √117 3√13 False
+is_same_answer 0.25 1/4 True
+is_same_answer −1/2 -0.5 True
+is_same_answer 7 м 7 с True
+detectors 41 Сорок один. False False
+detectors 41 Ответ — 56−15. False False
+detectors 3 Итог равен 3. False False
+detectors 1/4 Это 0,25. True True
+Unavailable model: {'diagnosis': 'В решении есть ошибка: проверь каждый шаг и вычисления.', 'hint_steps': ['Выпиши, что дано и что нужно найти.', 'Вспомни формулу или правило для этого типа задач.'], 'check_question': 'Как можно проверить полученный результат другим способом?'} ERROR: Test fixture: unavailable model

@@ -1,0 +1,351 @@
+{
+ "env": {
+  "python": "3.13.16",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu_count": 4,
+  "torch": "2.11.0+cu130",
+  "cuda": "13.0",
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "transformers": "5.27.0",
+  "peft": "0.22.0",
+  "accelerate": "1.16.0",
+  "git_commit": "126ce4acaf16fd3c51bbde3f9028f27090977a2e"
+ },
+ "configs": [
+  {
+   "name": "final",
+   "synth": true,
+   "train": {
+    "mode": "lora",
+    "rank": 64,
+    "alpha": 64,
+    "dropout": 0.05,
+    "lr": 0.0001,
+    "epochs": 3,
+    "bsz": 2,
+    "grad_accum": 8,
+    "warmup": 0.05,
+    "max_len": 768,
+    "eval_steps": 25,
+    "grad_ckpt": true,
+    "time_budget_min": 180
+   },
+   "derived_from": "exp2_lora_r64",
+   "quants": [
+    "Q8_0",
+    "Q6_K",
+    "Q5_K_M",
+    "Q4_K_M"
+   ],
+   "bench_quants": [
+    "Q8_0",
+    "Q6_K",
+    "Q5_K_M"
+   ],
+   "bench_splits": [
+    "val_topic"
+   ],
+   "final_model": true,
+   "final_quant": "auto"
+  }
+ ],
+ "final": true,
+ "runs": {
+  "final": {
+   "train_summary": {
+    "args": {
+     "model": "/tmp/aitutor/base-model",
+     "data_dir": "/kaggle/working/sft_synth",
+     "train_file": "train.jsonl",
+     "eval_file": "val_iid.jsonl",
+     "out": "/kaggle/working/runs/final",
+     "mode": "lora",
+     "rank": 64,
+     "alpha": 64,
+     "dropout": 0.05,
+     "lr": 0.0001,
+     "epochs": 3.0,
+     "bsz": 2,
+     "grad_accum": 8,
+     "max_len": 768,
+     "warmup": 0.05,
+     "wd": 0.0,
+     "seed": 42,
+     "grad_ckpt": true,
+     "freeze_embeddings": true,
+     "max_steps": -1,
+     "eval_steps": 25,
+     "resume": true,
+     "ckpt_dir": "/tmp/aitutor/ckpt/final",
+     "time_budget_min": 180.0,
+     "no_merge": false,
+     "precision": "auto",
+     "dry_run": false
+    },
+    "precision": "fp16",
+    "train_stats": {
+     "n": 2703,
+     "too_long": 0,
+     "max_len": 541,
+     "mean_len": 329.3366629670736
+    },
+    "eval_stats": {
+     "n": 140,
+     "too_long": 0,
+     "max_len": 503,
+     "mean_len": 309.92857142857144
+    },
+    "steps_per_epoch": 169,
+    "train_metrics": {
+     "train_runtime": 6221.3757,
+     "train_samples_per_second": 1.303,
+     "train_steps_per_second": 0.081,
+     "total_flos": 1.1208147725786496e+16,
+     "train_loss": 0.25884447913227465,
+     "epoch": 3.0
+    },
+    "final_eval": {
+     "eval_loss": 0.004224163480103016,
+     "eval_runtime": 25.7153,
+     "eval_samples_per_second": 5.444,
+     "eval_steps_per_second": 2.722,
+     "epoch": 3.0
+    },
+    "best_checkpoint": "/tmp/aitutor/ckpt/final/checkpoint-507",
+    "probe_param": "base_model.model.model.language_model.layers.0.linear_attn.out_proj.lora_A.default.weight",
+    "probe_max_abs_delta": 0.007958280853927135,
+    "merged_dir": "/kaggle/working/runs/final/merged"
+   },
+   "gguf": {
+    "Q8_0": {
+     "path": "/kaggle/working/runs/final/gguf/model-q8_0.gguf",
+     "size_mb": 774.2,
+     "sha256": "39acf606116c77b1bc15d0084933272fbcfda2fa2584158b3b868a10355adf21"
+    },
+    "Q6_K": {
+     "path": "/kaggle/working/runs/final/gguf/model-q6_k.gguf",
+     "size_mb": 600.6,
+     "sha256": "d7e6c1c8920081ba01d8098aadb79c8bb01be609ec787dac71b203c3392baa0c"
+    },
+    "Q5_K_M": {
+     "path": "/kaggle/working/runs/final/gguf/model-q5_k_m.gguf",
+     "size_mb": 553.9,
+     "sha256": "b20c1f40bf04306935ba855b2cd39679e6f3215eac8eb6d7fa740d165fe8560c"
+    },
+    "Q4_K_M": {
+     "path": "/kaggle/working/runs/final/gguf/model-q4_k_m.gguf",
+     "size_mb": 509.9,
+     "sha256": "20db43ec5d51c39b74be2d660007da0d09b06d77a74792b6bc370ea30e24462c"
+    }
+   },
+   "cpu_val_topic_Q8_0": {
+    "data": "/kaggle/working/sft_synth/val_topic.jsonl",
+    "n": 60,
+    "json_ok": 1,
+    "raw_json_ok": 1,
+    "leak": 0,
+    "strict_leak_raw": 0,
+    "strict_leak_after": 0,
+    "lang_ok": 1,
+    "fallback": 0,
+    "chrf_diag": 98.811,
+    "chrf_hints": 99.4004,
+    "chrf_check": 100.0,
+    "latency_avg": 8.118,
+    "latency_p95": 11.853,
+    "latency_max": 12.113,
+    "out_tokens_avg": 129.9833,
+    "tok_per_s_median": 15.83,
+    "by_language": {
+     "ru": {
+      "n": 28,
+      "chrf_diag": 98.3015,
+      "chrf_hints": 99.6072,
+      "lang_ok": 1,
+      "raw_json_ok": 1
+     },
+     "kk": {
+      "n": 32,
+      "chrf_diag": 99.2569,
+      "chrf_hints": 99.2194,
+      "lang_ok": 1,
+      "raw_json_ok": 1
+     }
+    },
+    "load_s": 2.0
+   },
+   "cpu_val_topic_Q6_K": {
+    "data": "/kaggle/working/sft_synth/val_topic.jsonl",
+    "n": 60,
+    "json_ok": 1,
+    "raw_json_ok": 1,
+    "leak": 0,
+    "strict_leak_raw": 0,
+    "strict_leak_after": 0,
+    "lang_ok": 1,
+    "fallback": 0,
+    "chrf_diag": 98.811,
+    "chrf_hints": 99.2848,
+    "chrf_check": 100.0,
+    "latency_avg": 7.479,
+    "latency_p95": 10.913,
+    "latency_max": 11.076,
+    "out_tokens_avg": 130.1,
+    "tok_per_s_median": 17.25,
+    "by_language": {
+     "ru": {
+      "n": 28,
+      "chrf_diag": 98.3015,
+      "chrf_hints": 99.6072,
+      "lang_ok": 1,
+      "raw_json_ok": 1
+     },
+     "kk": {
+      "n": 32,
+      "chrf_diag": 99.2569,
+      "chrf_hints": 99.0027,
+      "lang_ok": 1,
+      "raw_json_ok": 1
+     }
+    },
+    "load_s": 2.0
+   },
+   "cpu_val_topic_Q5_K_M": {
+    "data": "/kaggle/working/sft_synth/val_topic.jsonl",
+    "n": 60,
+    "json_ok": 1,
+    "raw_json_ok": 1,
+    "leak": 0,
+    "strict_leak_raw": 0,
+    "strict_leak_after": 0,
+    "lang_ok": 1,
+    "fallback": 0,
+    "chrf_diag": 98.811,
+    "chrf_hints": 99.4004,
+    "chrf_check": 100.0,
+    "latency_avg": 7.729,
+    "latency_p95": 10.999,
+    "latency_max": 11.684,
+    "out_tokens_avg": 129.9833,
+    "tok_per_s_median": 16.75,
+    "by_language": {
+     "ru": {
+      "n": 28,
+      "chrf_diag": 98.3015,
+      "chrf_hints": 99.6072,
+      "lang_ok": 1,
+      "raw_json_ok": 1
+     },
+     "kk": {
+      "n": 32,
+      "chrf_diag": 99.2569,
+      "chrf_hints": 99.2194,
+      "lang_ok": 1,
+      "raw_json_ok": 1
+     }
+    },
+    "load_s": 2.0
+   }
+  }
+ },
+ "data_stats": {
+  "sft_synth": {
+   "train_csv_sha256": "8a2d85de67f5954613bdf43cd5cb3bafd3e779ef7bbb2a1f0f23cd6a4e8c9b4e",
+   "final": true,
+   "synthetic_files": {
+    "chemistry.csv": "50d56d80aea36f13454e95551af9562cdf0ac8535e8d04991b1721799b600e8c",
+    "physics.csv": "a04abac3bcdc0ea24eabd08a6bf929f2a48e1313184850f336c2e86cdaf57447"
+   },
+   "holdout_topics": [
+    "формула Байеса",
+    "фотоэффект",
+    "законы Фарадея",
+    "двоичный поиск",
+    "замечательный предел"
+   ],
+   "rejected": {
+    "train:official:leak": 1
+   },
+   "splits": {
+    "train": {
+     "n": 2703,
+     "language": {
+      "kk": 1358,
+      "ru": 1345
+     },
+     "subject": {
+      "chemistry": 843,
+      "informatics": 506,
+      "math": 518,
+      "physics": 836
+     },
+     "student_right": {
+      "False": 1898,
+      "True": 805
+     },
+     "source": {
+      "official": 1999,
+      "synthetic": 704
+     }
+    },
+    "val_iid": {
+     "n": 140,
+     "language": {
+      "kk": 70,
+      "ru": 70
+     },
+     "subject": {
+      "chemistry": 34,
+      "physics": 35,
+      "informatics": 38,
+      "math": 33
+     },
+     "student_right": {
+      "False": 87,
+      "True": 53
+     },
+     "source": {
+      "official": 140
+     }
+    },
+    "val_topic": {
+     "n": 222,
+     "language": {
+      "kk": 113,
+      "ru": 109
+     },
+     "subject": {
+      "math": 88,
+      "physics": 44,
+      "chemistry": 45,
+      "informatics": 45
+     },
+     "student_right": {
+      "True": 71,
+      "False": 151
+     },
+     "source": {
+      "official": 222
+     }
+    },
+    "val_synth": {
+     "n": 0,
+     "language": {},
+     "subject": {},
+     "student_right": {},
+     "source": {}
+    }
+   }
+  }
+ },
+ "model_gguf": {
+  "from": "/kaggle/working/runs/final/gguf/model-q6_k.gguf",
+  "quant": "Q6_K",
+  "sha256": "d7e6c1c8920081ba01d8098aadb79c8bb01be609ec787dac71b203c3392baa0c",
+  "size_mb": 600.6
+ }
+}

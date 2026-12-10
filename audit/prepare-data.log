@@ -1,0 +1,88 @@
+{
+  "train_csv_sha256": "8a2d85de67f5954613bdf43cd5cb3bafd3e779ef7bbb2a1f0f23cd6a4e8c9b4e",
+  "final": true,
+  "synthetic_files": {
+    "chemistry.csv": "50d56d80aea36f13454e95551af9562cdf0ac8535e8d04991b1721799b600e8c",
+    "physics.csv": "a04abac3bcdc0ea24eabd08a6bf929f2a48e1313184850f336c2e86cdaf57447"
+  },
+  "holdout_topics": [
+    "формула Байеса",
+    "фотоэффект",
+    "законы Фарадея",
+    "двоичный поиск",
+    "замечательный предел"
+  ],
+  "rejected": {
+    "train:official:leak": 1
+  },
+  "splits": {
+    "train": {
+      "n": 2703,
+      "language": {
+        "kk": 1358,
+        "ru": 1345
+      },
+      "subject": {
+        "chemistry": 843,
+        "informatics": 506,
+        "math": 518,
+        "physics": 836
+      },
+      "student_right": {
+        "False": 1898,
+        "True": 805
+      },
+      "source": {
+        "official": 1999,
+        "synthetic": 704
+      }
+    },
+    "val_iid": {
+      "n": 140,
+      "language": {
+        "kk": 70,
+        "ru": 70
+      },
+      "subject": {
+        "chemistry": 34,
+        "physics": 35,
+        "informatics": 38,
+        "math": 33
+      },
+      "student_right": {
+        "False": 87,
+        "True": 53
+      },
+      "source": {
+        "official": 140
+      }
+    },
+    "val_topic": {
+      "n": 222,
+      "language": {
+        "kk": 113,
+        "ru": 109
+      },
+      "subject": {
+        "math": 88,
+        "physics": 44,
+        "chemistry": 45,
+        "informatics": 45
+      },
+      "student_right": {
+        "True": 71,
+        "False": 151
+      },
+      "source": {
+        "official": 222
+      }
+    },
+    "val_synth": {
+      "n": 0,
+      "language": {},
+      "subject": {},
+      "student_right": {},
+      "source": {}
+    }
+  }
+}

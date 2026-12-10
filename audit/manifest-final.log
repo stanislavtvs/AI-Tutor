@@ -1,0 +1,47 @@
+OK       models/model.gguf
+OK       runs/ai-tutor-final/model.gguf
+OK       runs/ai-tutor-final/runs/final/gguf/model-q4_k_m.gguf
+OK       runs/ai-tutor-final/runs/final/gguf/model-q5_k_m.gguf
+OK       runs/ai-tutor-final/runs/final/gguf/model-q6_k.gguf
+OK       runs/ai-tutor-final/runs/final/gguf/model-q8_0.gguf
+OK       runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q4_k_m.gguf
+OK       runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q5_k_m.gguf
+OK       runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q6_k.gguf
+OK       runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q8_0.gguf
+OK       runs/ai-tutor-r16/runs/exp3_lora_r16_synth/gguf/model-q4_k_m.gguf
+OK       runs/ai-tutor-r16/runs/exp3_lora_r16_synth/gguf/model-q8_0.gguf
+OK       runs/ai-tutor-r64full/runs/exp2_lora_r64/gguf/model-q4_k_m.gguf
+OK       runs/ai-tutor-r64full/runs/exp2_lora_r64/gguf/model-q8_0.gguf
+OK       runs/ai-tutor-r64full/runs/exp4_full/gguf/model-q4_k_m.gguf
+OK       runs/ai-tutor-r64full/runs/exp4_full/gguf/model-q8_0.gguf
+OK       runs/ai-tutor-final/results.json
+OK       runs/ai-tutor-r16/results.json
+OK       runs/ai-tutor-r64full/results.json
+OK       runs/fake/results.json
+OK       data/train.csv
+OK       data/check.csv
+OK       data/synthetic/chemistry.csv
+OK       data/synthetic/physics.csv
+OK       configs/exp1_lora_r16.json
+OK       configs/exp2_lora_r64.json
+OK       configs/exp3_lora_r16_synth.json
+OK       configs/exp4_full.json
+OK       configs/final.json
+OK       configs/smoke.json
+OK       BENCH_REPORT.md
+OK       experiments/offline_check/BENCH_REPORT_offline.md
+OK       kaggle/ai-tutor-train.ipynb
+OK       runs/ai-tutor-final/runs/final/gguf/model-q8_0.gguf == ai-tutor-final/results.json
+OK       runs/ai-tutor-final/runs/final/gguf/model-q6_k.gguf == ai-tutor-final/results.json
+OK       runs/ai-tutor-final/runs/final/gguf/model-q5_k_m.gguf == ai-tutor-final/results.json
+OK       runs/ai-tutor-final/runs/final/gguf/model-q4_k_m.gguf == ai-tutor-final/results.json
+OK       runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q8_0.gguf == ai-tutor-r16/results.json
+OK       runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q6_k.gguf == ai-tutor-r16/results.json
+OK       runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q5_k_m.gguf == ai-tutor-r16/results.json
+OK       runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q4_k_m.gguf == ai-tutor-r16/results.json
+OK       runs/ai-tutor-r16/runs/exp3_lora_r16_synth/gguf/model-q8_0.gguf == ai-tutor-r16/results.json
+OK       runs/ai-tutor-r16/runs/exp3_lora_r16_synth/gguf/model-q4_k_m.gguf == ai-tutor-r16/results.json
+OK       runs/ai-tutor-r64full/runs/exp2_lora_r64/gguf/model-q8_0.gguf == ai-tutor-r64full/results.json
+OK       runs/ai-tutor-r64full/runs/exp2_lora_r64/gguf/model-q4_k_m.gguf == ai-tutor-r64full/results.json
+OK       runs/ai-tutor-r64full/runs/exp4_full/gguf/model-q8_0.gguf == ai-tutor-r64full/results.json
+OK       runs/ai-tutor-r64full/runs/exp4_full/gguf/model-q4_k_m.gguf == ai-tutor-r64full/results.json

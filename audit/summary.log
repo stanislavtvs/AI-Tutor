@@ -1,0 +1,29 @@
+Independent count / HTTP 200 / shape / raw shape / API replay match: 16 16 16 16 16
+Independent mean / p95 / max: 6.638679489813512 8.589252905978356 8.589252905978356
+M-R1 leaks official/strict False False language heuristic True changed False
+M-K1 leaks official/strict False False language heuristic True changed False
+M-R2 leaks official/strict False False language heuristic True changed False
+M-K2 leaks official/strict False False language heuristic True changed False
+P-R1 leaks official/strict False False language heuristic True changed True
+  raw: {'diagnosis': 'Ты сложил фокусное расстояние и расстояние до предмета, а по формуле тонкой линзы S_f + S₁ = f.', 'hint_steps': ['Формула тонкой линзы: 1/f = 1/S₁ − 1/S_f', 'Вырази 1/S_f = 1/S_f − 1/S₁ и подставь в формулу Гернаша', 'Разложи на дробь и вырази S_f как показательную формулу'], 'check_question': 'Может ли расстояние от линзы до изображения быть больше фокусного расстояния?'}
+  api: {'diagnosis': 'Ты сложил фокусное расстояние и расстояние до предмета, а по формуле тонкой линзы Sf + S₁ = f.', 'hint_steps': ['Формула тонкой линзы: 1/f = 1/S₁ − 1/Sf', 'Вырази 1/Sf = 1/Sf − 1/S₁ и подставь в формулу Гернаша', 'Разложи на дробь и вырази Sf как показательную формулу'], 'check_question': 'Может ли расстояние от линзы до изображения быть больше фокусного расстояния?'}
+P-K1 leaks official/strict False False language heuristic True changed False
+P-R2 leaks official/strict False False language heuristic True changed False
+P-K2 leaks official/strict False False language heuristic True changed False
+C-R1 leaks official/strict False False language heuristic True changed False
+C-K1 leaks official/strict False False language heuristic True changed False
+C-R2 leaks official/strict False False language heuristic True changed False
+C-K2 leaks official/strict False False language heuristic True changed False
+I-R1 leaks official/strict False False language heuristic True changed False
+I-K1 leaks official/strict False False language heuristic True changed True
+  raw: {'diagnosis': 'Сен ішкі қосылғыш санын себеппелі өрнектеуді ұмыттың: аргументтер саны осыған тең емес.', 'hint_steps': ['a[step:step:step_count: ] өрнегінің ішкі қосылғыш саны — аргументтер саны', 'a[1:4:2] өрнегінің ішкі қосылғыш санын тап', 'Оған қосылғыштерды әр қосылғыш аргументіне қос'], 'check_question': 'Бұл өрнектегі қай айырыптарды ескердің?'}
+  api: {'diagnosis': 'Сен ішкі қосылғыш санын себеппелі өрнектеуді ұмыттың: аргументтер саны осыған тең емес.', 'hint_steps': ['a[step:step:stepcount: ] өрнегінің ішкі қосылғыш саны — аргументтер саны', 'a[1:4:2] өрнегінің ішкі қосылғыш санын тап', 'Оған қосылғыштерды әр қосылғыш аргументіне қос'], 'check_question': 'Бұл өрнектегі қай айырыптарды ескердің?'}
+I-R2 leaks official/strict False False language heuristic True changed False
+I-K2 leaks official/strict False False language heuristic True changed False
+Local experiment check: raw-to-final changes / fallback: 4 0
+Archive metrics: {'records': 100, 'json_ok': 1.0, 'leak': 0.0, 'lang_ok': 1.0, 'latency_avg_s': 6.368670257235644, 'latency_p95_s': 8.387894155981485}
+Replay metrics: {'records': 100, 'json_ok': 1.0, 'leak': 0.0, 'lang_ok': 1.0, 'latency_avg_s': 6.36279533627734, 'latency_p95_s': 8.398630562995095}
+First row keys: ['id', 'answer', 'leak', 'latency']
+Identical answer fields: 100
+Strict response schema: 100
+Max seconds: 10.953229022969026

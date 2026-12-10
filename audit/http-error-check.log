@@ -1,0 +1,3 @@
+Malformed application/json: 422 {'detail': [{'type': 'json_invalid', 'loc': ['body', 1], 'msg': 'JSON decode error', 'input': {}, 'ctx': {'error': 'Expecting property name enclosed in double quotes'}}]}
+/health 200 {'status': 'ok'}
+/tutor 200 {'diagnosis': 'В решении есть ошибка: проверь каждый шаг и вычисления.', 'hint_steps': ['Выпиши, что дано и что нужно найти.', 'Вспомни формулу или правило для этого типа задач.'], 'check_question': 'Как можно проверить полученный результат другим способом?'}

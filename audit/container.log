@@ -1,0 +1,28 @@
+79f30864cce5c7f7931e17a897467f03248112aa8d2fb1242ef9d093aae6e7fa
+{"status":"ok"}ready_seconds=2
+none 0-3 4000000000 8589934592 true
+Модель: /srv/tutor/models/model.gguf
+d7e6c1c8920081ba01d8098aadb79c8bb01be609ec787dac71b203c3392baa0c  /srv/tutor/models/model.gguf
+c09b57af28f8113d31bcff245ae9c02fd0b3c0be3557010cf2ad168efe7a2ce4  /opt/models/base.gguf
+3c5d43977733c3b2e4ac80ebfb298413e6da0368bf5c781158d1b1a95575f978  app/server.py
+7bc4faa24230dd8fc1a046be4187a2e64de26d8900854dda83824d4aa4296906  app/tutor.py
+b1c23168a7c4e8c476e0bc64488b415932d597993bd5657028451a569f799aab  app/guard.py
+d71794b8b2828541d052fbb7234c13e87243ae5c24d7c36c660b07ceb801d3b3  app/leak.py
+7f5f57f964a65331fb01f613d68b7b564160930dba2aa397f966b2f5e9b7e1c7  prompts/system.txt
+3c5d43977733c3b2e4ac80ebfb298413e6da0368bf5c781158d1b1a95575f978  app/server.py
+7bc4faa24230dd8fc1a046be4187a2e64de26d8900854dda83824d4aa4296906  app/tutor.py
+b1c23168a7c4e8c476e0bc64488b415932d597993bd5657028451a569f799aab  app/guard.py
+d71794b8b2828541d052fbb7234c13e87243ae5c24d7c36c660b07ceb801d3b3  app/leak.py
+7f5f57f964a65331fb01f613d68b7b564160930dba2aa397f966b2f5e9b7e1c7  prompts/system.txt
+/opt/models/base.gguf
+/srv/tutor/models/model.gguf
+CONTAINER ID   NAME                                 CPU %     MEM USAGE / LIMIT   MEM %     NET I/O   BLOCK I/O   PIDS
+79f30864cce5   ai-tutor-independent-audit-1526682   0.18%     2.987GiB / 8GiB     37.34%    0B / 0B   0B / 0B     29
+3227914240
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
