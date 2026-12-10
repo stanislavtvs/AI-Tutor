@@ -41,7 +41,10 @@ def _backend_status() -> tuple[bool, str]:
             _ready_model = None  # llama-server мог перезапуститься с другой моделью
             return False, "llama-server не готов"
         if _ready_model is None:
-            path = requests.get(base + "/props", timeout=2).json().get("model_path", "")
+            props = requests.get(base + "/props", timeout=2)
+            if props.status_code != 200:  # путь из ответа с ошибкой не подтверждает загрузку модели
+                return False, f"llama-server /props: HTTP {props.status_code}"
+            path = props.json().get("model_path", "")
             expected = os.getenv("MODEL_PATH", "")
             if expected and path != expected:
                 return False, f"загружена {path}, ожидалась {expected}"

@@ -157,6 +157,12 @@ _RU_NUM = {
     "восемьдесят": 80, "девяносто": 90, "сто": 100, "двести": 200, "триста": 300, "четыреста": 400,
     "пятьсот": 500, "шестьсот": 600, "семьсот": 700, "восемьсот": 800, "девятьсот": 900,
     "тысяча": 1000, "тысячи": 1000, "тысяч": 1000,
+    # косвенные формы, частые в сравнениях: «больше двадцати девяти», «на одну больше»
+    "одну": 1, "одним": 1, "двум": 2, "трем": 3, "четырем": 4, "десятью": 10, "одиннадцати": 11,
+    "двенадцати": 12, "тринадцати": 13, "четырнадцати": 14, "пятнадцати": 15, "шестнадцати": 16,
+    "семнадцати": 17, "восемнадцати": 18, "девятнадцати": 19, "двадцати": 20, "тридцати": 30,
+    "сорока": 40, "пятидесяти": 50, "шестидесяти": 60, "семидесяти": 70, "восьмидесяти": 80,
+    "девяноста": 90, "ста": 100,
 }
 _KK_NUM = {
     "нөл": 0, "бір": 1, "екі": 2, "үш": 3, "төрт": 4, "бес": 5, "алты": 6, "жеті": 7, "сегіз": 8,
@@ -223,16 +229,22 @@ _CUE_BEFORE = re.compile(
 _CUE_AFTER = re.compile(r"^\s*(?:-?(?:ке|ге|қа|ға)\s+)?тең", re.I)
 
 
-_REL_NUM = r"(\d+(?:[.,]\d+)?|[а-яёәғқңөұүһі]+)"
-_REL_RU = re.compile(
-    r"\b(на|в)\s+" + _REL_NUM + r"\s+(?:раз[а]?\s+)?(больше|меньше|больш\w*|меньш\w*)\s+(?:чем\s+)?"
-    + _REL_NUM, re.I)
-_REL_KK = re.compile(
-    _REL_NUM + r"\s*-?\s*(?:ден|тен|нен|дан|тан|нан)\s+" + _REL_NUM + r"\s+(есе\s+)?(артық|кем|көп|аз)", re.I)
+_L = "а-яёәғқңөұүһі"
+_REL_OPND = r"(\d+(?:[.,]\d+)?|[" + _L + r"]+(?:\s+[" + _L + r"]+){0,4}?)"
+# «на двадцать один больше 29», «в 3 раза меньше, чем 120»: второй операнд разбирается отдельно
+_REL_RU_HEAD = re.compile(r"(?<![" + _L + r"\w])(?:на|в)\s+", re.I)
+_REL_RU_BODY = re.compile(
+    _REL_OPND + r"\s+(?:единиц\w*\s+)?(раз[а]?\s+)?(больш\w*|меньш\w*)\s*,?\s*(?:чем\s+)?", re.I)
+# «49-дан бір артық», «қырық тоғыздан жиырма бір артық», «120-дан 3 есе кем»
+_REL_KK_HEAD = re.compile(
+    r"(\d+(?:[.,]\d+)?)\s*-?\s*(?:ден|тен|нен|дан|тан|нан)\s+"
+    r"|([" + _L + r"]+?)(?:ден|тен|нен|дан|тан|нан)\s+", re.I)
+_REL_KK_BODY = re.compile(_REL_OPND + r"\s+(есе\s+)?(артық|кем|көп|аз)(?![" + _L + r"])", re.I)
+_DIGIT_RE = re.compile(r"\d+(?:[.,]\d+)?(?![\d.,]*\d)")
 
 
 def _rel_value(tok: str) -> Fraction | None:
-    tok = tok.lower().replace("ё", "е")
+    tok = re.sub(r"\s+", " ", tok.lower().replace("ё", "е")).strip()
     if tok in ("единицу", "единица", "единицы"):
         return Fraction(1)
     v = _to_fraction(tok)
@@ -242,28 +254,65 @@ def _rel_value(tok: str) -> Fraction | None:
     return w[0][2] if len(w) == 1 and w[0][0] == 0 and w[0][1] == len(tok) else None
 
 
+def _number_at(text: str, pos: int) -> tuple[int, Fraction] | None:
+    """Число цифрами или словами (в т. ч. из нескольких слов), начинающееся ровно в pos: (конец, значение)."""
+    m = _DIGIT_RE.match(text, pos)
+    if m:
+        v = _to_fraction(m.group(0))
+        return (m.end(), v) if v is not None else None
+    w = _word_number_spans(text[pos:pos + 80])
+    if w and w[0][0] == 0:
+        return pos + w[0][1], w[0][2]
+    return None
+
+
+def _number_before(text: str, end: int, stem_start: int) -> tuple[int, Fraction] | None:
+    """Число словами, оканчивающееся в end и включающее слово с stem_start: «қырық тоғыз|дан»."""
+    lo = max(0, stem_start - 60)
+    for s, e, v in _word_number_spans(text[lo:end]):
+        if lo + e == end and lo + s <= stem_start:
+            return lo + s, v
+    return None
+
+
+def _rel_apply(base: Fraction, n: Fraction, more: bool, times: bool) -> Fraction | None:
+    if times:
+        return base * n if more else (base / n if n else None)
+    return base + n if more else base - n
+
+
 def _relation_spans(text: str, targets: list) -> list[tuple[int, int]]:
-    """Ответ через отношение к другому числу: «на единицу больше 49», «в 3 раза меньше 120», «49-дан 1 артық»."""
+    """Ответ через отношение к другому числу: «на единицу больше 49», «на двадцать один больше 29»,
+    «в 3 раза меньше, чем 120», «49-дан бір артық», «қырық тоғыздан жиырма бір артық»."""
     spans = []
-    for m in _REL_RU.finditer(text):
-        n, base = _rel_value(m.group(2)), _rel_value(m.group(4))
-        if n is None or base is None:
+    for h in _REL_RU_HEAD.finditer(text):
+        m = _REL_RU_BODY.match(text, h.end())
+        if not m:
             continue
-        more = m.group(3).lower().startswith("больш")
-        if m.group(1).lower() == "на":
-            val = base + n if more else base - n
+        n, after = _rel_value(m.group(1)), _number_at(text, m.end())
+        if n is None or after is None:
+            continue
+        times = h.group(0).strip().lower() == "в"
+        val = _rel_apply(after[1], n, m.group(3).lower().startswith("больш"), times)
+        if val is not None and val in targets:
+            spans.append((h.start(), after[0]))
+    for h in _REL_KK_HEAD.finditer(text):
+        if h.group(1):
+            base, start = _to_fraction(h.group(1)), h.start()
         else:
-            val = base * n if more else (base / n if n else None)
-        if val is not None and val in targets:
-            spans.append((m.start(), m.end()))
-    for m in _REL_KK.finditer(text):
-        base, n = _rel_value(m.group(1)), _rel_value(m.group(2))
-        if n is None or base is None:
+            got = _number_before(text, h.start(2) + len(h.group(2)), h.start(2))
+            if got is None:
+                continue
+            start, base = got
+        m = _REL_KK_BODY.match(text, h.end())
+        if base is None or not m:
             continue
-        more = m.group(4).lower() in ("артық", "көп")
-        val = (base * n if more else (base / n if n else None)) if m.group(3) else (base + n if more else base - n)
+        n = _rel_value(m.group(1))
+        if n is None:
+            continue
+        val = _rel_apply(base, n, m.group(3).lower() in ("артық", "көп"), bool(m.group(2)))
         if val is not None and val in targets:
-            spans.append((m.start(), m.end()))
+            spans.append((start, m.end()))
     return spans
 
 
