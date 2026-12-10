@@ -9,7 +9,8 @@
 | --- | --- |
 | Модель | Qwen/Qwen3.5-0.8B, дообученная LoRA-SFT в Kaggle (T4), слитая и сконвертированная в GGUF (llama.cpp b13075) |
 | Kaggle-ноутбук | `kaggle/ai-tutor-train.ipynb` (ссылка на Kaggle — в разделе «Сдача») |
-| Модель для образа | `models/model.gguf` из релиза репозитория |
+| Модель для образа | `models/model.gguf` из релиза репозитория: LoRA r64 на всех данных, Q6_K, 601 МБ, sha256 `d7e6c1c8…92baa0c` |
+| Итог | полный `check.csv` в контейнере: JSON 100%, утечки 0%, язык 100%, среднее 6.4 с — [`FINAL_REPORT.md`](FINAL_REPORT.md) |
 | Отчёт бенча | [`BENCH_REPORT.md`](BENCH_REPORT.md) — полный прогон `data/check.csv` |
 | Эксперименты | [`EXPERIMENTS.md`](EXPERIMENTS.md), [`EXPERIMENTS_TABLE.md`](EXPERIMENTS_TABLE.md), итог — [`FINAL_REPORT.md`](FINAL_REPORT.md) |
 | ИИ-инструменты | [`AI_USAGE.md`](AI_USAGE.md) |
