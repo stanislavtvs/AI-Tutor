@@ -1,0 +1,24 @@
+{"id": "ph1", "subject": "physics", "language": "ru", "task": "Энергия фотона 2,5 эВ. Вырази её в джоулях.", "correct_answer": "4,005441585e-19 Дж", "student_answer": "6e-19 Дж", "expect_right": false, "kind": "small"}
+{"id": "ph2", "subject": "physics", "language": "kk", "task": "Фотонның энергиясы 1,5 эВ. Оны джоульмен өрнекте.", "correct_answer": "2,403264951e-19 Дж", "student_answer": "1,5 эВ", "expect_right": true, "kind": "small"}
+{"id": "ph3", "subject": "physics", "language": "ru", "task": "Заряд равен 4 нКл. Запиши его в кулонах.", "correct_answer": "4e-9 Кл", "student_answer": "4e-6 Кл", "expect_right": false, "kind": "small"}
+{"id": "ph4", "subject": "physics", "language": "ru", "task": "Автомобиль проехал 150 м за 10 с. Найди его скорость.", "correct_answer": "15 м/с", "student_answer": "15 с", "expect_right": false, "kind": "unit_trap"}
+{"id": "ph5", "subject": "physics", "language": "kk", "task": "Пойыз 60 секундта 1200 метр жүрді. Жылдамдығын тап.", "correct_answer": "20 м/с", "student_answer": "72 км/сағ", "expect_right": true, "kind": "units"}
+{"id": "ph6", "subject": "physics", "language": "ru", "task": "Сила 12 Н действует на площадь 3 м². Найди давление.", "correct_answer": "4 Па", "student_answer": "4", "expect_right": false, "kind": "missing_unit"}
+{"id": "ch1", "subject": "chemistry", "language": "ru", "task": "Запиши формулу оксида азота(IV).", "correct_answer": "NO2", "student_answer": "No2", "expect_right": false, "kind": "case"}
+{"id": "ch2", "subject": "chemistry", "language": "kk", "task": "Күкірт қышқылының формуласын жаз.", "correct_answer": "H2SO4", "student_answer": "H2So4", "expect_right": false, "kind": "case"}
+{"id": "ch3", "subject": "chemistry", "language": "ru", "task": "Запиши формулу гидроксида натрия.", "correct_answer": "NaOH", "student_answer": "NaOH", "expect_right": true, "kind": "formula_ok"}
+{"id": "ch4", "subject": "chemistry", "language": "ru", "task": "В 500 мл раствора содержится 0,1 моль соли. Найди молярную концентрацию.", "correct_answer": "0,2 моль/л", "student_answer": "200 моль/м³", "expect_right": true, "kind": "units"}
+{"id": "ch5", "subject": "chemistry", "language": "kk", "task": "3 л ерітіндіде 0,6 моль зат бар. Молярлық концентрацияны тап.", "correct_answer": "0,2 моль/л", "student_answer": "0,6 моль/л", "expect_right": false, "kind": "units"}
+{"id": "ch6", "subject": "chemistry", "language": "ru", "task": "Запиши формулу метана.", "correct_answer": "CH4", "student_answer": "Ch4", "expect_right": false, "kind": "case"}
+{"id": "ma1", "subject": "math", "language": "ru", "task": "Реши уравнение x² − 7x + 10 = 0.", "correct_answer": "2; 5", "student_answer": "x₁ = 5, x₂ = 2", "expect_right": true, "kind": "roots"}
+{"id": "ma2", "subject": "math", "language": "kk", "task": "x² − 5x − 14 = 0 теңдеуін шеш.", "correct_answer": "-2; 7", "student_answer": "x_1 = 7, x_2 = -2", "expect_right": true, "kind": "roots"}
+{"id": "ma3", "subject": "math", "language": "ru", "task": "Найди сумму 23 и 25.", "correct_answer": "48", "student_answer": "4 8", "expect_right": false, "kind": "digits_space"}
+{"id": "ma4", "subject": "math", "language": "ru", "task": "В коробке 20 шаров, 5 из них красные. Какова вероятность достать красный шар?", "correct_answer": "1/4", "student_answer": "0,25", "expect_right": true, "kind": "fraction"}
+{"id": "ma5", "subject": "math", "language": "kk", "task": "Катеттері 5 және 10 болатын тікбұрышты үшбұрыштың гипотенузасын тап.", "correct_answer": "5√5", "student_answer": "√125", "expect_right": true, "kind": "radical"}
+{"id": "ma6", "subject": "math", "language": "ru", "task": "Найди разность 64 и 17.", "correct_answer": "47", "student_answer": "48", "expect_right": false, "kind": "relation"}
+{"id": "in1", "subject": "informatics", "language": "ru", "task": "Что выведет print(2**5)?", "correct_answer": "32", "student_answer": "10", "expect_right": false, "kind": "code_pow"}
+{"id": "in2", "subject": "informatics", "language": "kk", "task": "Python тілінде 17 % 5 өрнегінің мәні неге тең?", "correct_answer": "2", "student_answer": "3", "expect_right": false, "kind": "code"}
+{"id": "in3", "subject": "informatics", "language": "ru", "task": "Что вернёт len('a  b') в Python?", "correct_answer": "4", "student_answer": "3", "expect_right": false, "kind": "code_str"}
+{"id": "in4", "subject": "informatics", "language": "ru", "task": "Переведи число 13 в двоичную систему счисления.", "correct_answer": "1101", "student_answer": "1011", "expect_right": false, "kind": "binary"}
+{"id": "in5", "subject": "informatics", "language": "ru", "task": "Чему равно 7 // 2 в Python?", "correct_answer": "3", "student_answer": "3,5", "expect_right": false, "kind": "code"}
+{"id": "in6", "subject": "informatics", "language": "kk", "task": "Python-да score = 3 * 4 болса, score мәні неге тең?", "correct_answer": "12", "student_answer": "7", "expect_right": false, "kind": "code_score"}
