@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 from fractions import Fraction
 
+from app.equiv import UNITS, eval_expr, equivalent, parse_quantity, unit_mismatch
 from app.leak import is_same_answer, leaks_answer
 
 _SUP = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
@@ -124,7 +125,114 @@ def leak_spans(text: str, correct: str, task: str = "") -> list[tuple[int, int]]
             for p in (pat, pat2):
                 for m in re.finditer(p, nt):
                     spans.append((m.start(), m.end()))
+    spans += _indirect_spans(text, correct, task, targets or ([target] if target is not None else []))
     return sorted(set(spans))
+
+
+# ---------------------------------------------------------------- косвенная выдача ответа (AT-05)
+
+_RU_NUM = {
+    "ноль": 0, "нуль": 0, "один": 1, "одна": 1, "одно": 1, "одного": 1, "одной": 1, "два": 2, "две": 2,
+    "двух": 2, "три": 3, "трех": 3, "четыре": 4, "четырех": 4, "пять": 5, "пяти": 5, "шесть": 6,
+    "шести": 6, "семь": 7, "семи": 7, "восемь": 8, "восьми": 8, "девять": 9, "девяти": 9, "десять": 10,
+    "десяти": 10, "одиннадцать": 11, "двенадцать": 12, "тринадцать": 13, "четырнадцать": 14,
+    "пятнадцать": 15, "шестнадцать": 16, "семнадцать": 17, "восемнадцать": 18, "девятнадцать": 19,
+    "двадцать": 20, "тридцать": 30, "сорок": 40, "пятьдесят": 50, "шестьдесят": 60, "семьдесят": 70,
+    "восемьдесят": 80, "девяносто": 90, "сто": 100, "двести": 200, "триста": 300, "четыреста": 400,
+    "пятьсот": 500, "шестьсот": 600, "семьсот": 700, "восемьсот": 800, "девятьсот": 900,
+    "тысяча": 1000, "тысячи": 1000, "тысяч": 1000,
+}
+_KK_NUM = {
+    "нөл": 0, "бір": 1, "екі": 2, "үш": 3, "төрт": 4, "бес": 5, "алты": 6, "жеті": 7, "сегіз": 8,
+    "тоғыз": 9, "он": 10, "жиырма": 20, "отыз": 30, "қырық": 40, "елу": 50, "алпыс": 60, "жетпіс": 70,
+    "сексен": 80, "тоқсан": 90, "жүз": 100, "мың": 1000,
+}
+_NUM_WORDS = {**_RU_NUM, **_KK_NUM}
+_FRAC_WORDS = {"половина": Fraction(1, 2), "половину": Fraction(1, 2), "половины": Fraction(1, 2),
+               "треть": Fraction(1, 3), "четверть": Fraction(1, 4), "жарты": Fraction(1, 2)}
+_ORD_DEN = {"втор": 2, "трет": 3, "четверт": 4, "пят": 5, "шест": 6, "седьм": 7, "восьм": 8,
+            "девят": 9, "десят": 10}
+_WORD_RE = re.compile(r"[а-яёәғқңөұүһі]+", re.I)
+
+
+def _word_number_spans(text: str) -> list[tuple[int, int, Fraction]]:
+    """Числа, записанные словами: «сорок один», «қырық бір», «одна четвёртая», «төрттен бір»."""
+    words = [(m.start(), m.end(), m.group(0).lower().replace("ё", "е")) for m in _WORD_RE.finditer(text)]
+    out, i = [], 0
+    while i < len(words):
+        s0, _, w = words[i]
+        if w in _FRAC_WORDS:
+            out.append((s0, words[i][1], _FRAC_WORDS[w]))
+            i += 1
+            continue
+        # «төрттен бір»: знаменатель с аффиксом -тен/-ден/-нен + числитель
+        m = re.fullmatch(r"(.+?)(?:тен|ден|нен|тан|дан|нан)", w)
+        if m and m.group(1) in _KK_NUM and i + 1 < len(words) and words[i + 1][2] in _KK_NUM \
+                and _KK_NUM[m.group(1)]:
+            out.append((s0, words[i + 1][1], Fraction(_KK_NUM[words[i + 1][2]], _KK_NUM[m.group(1)])))
+            i += 2
+            continue
+        if w not in _NUM_WORDS:
+            i += 1
+            continue
+        total, cur, j = 0, 0, i
+        while j < len(words) and words[j][2] in _NUM_WORDS and (j == i or words[j][0] - words[j - 1][1] <= 2):
+            v = _NUM_WORDS[words[j][2]]
+            if v == 1000:
+                total, cur = total + (cur or 1) * 1000, 0
+            elif v == 100 and words[j][2] in ("жүз",):
+                cur = (cur or 1) * 100
+            else:
+                cur += v
+            j += 1
+        value = Fraction(total + cur)
+        end = words[j - 1][1]
+        # «одна четвёртая», «три пятых»
+        if j < len(words) and words[j][0] - end <= 2:
+            for stem, den in _ORD_DEN.items():
+                if words[j][2].startswith(stem) and words[j][2] != stem:
+                    value, end, j = value / den, words[j][1], j + 1
+                    break
+        out.append((s0, end, value))
+        i = j
+    return out
+
+
+_EXPR_RE = re.compile(
+    r"(?<![\w.,/])\(?\s*[-−]?\d+(?:[.,]\d+)?(?:\s*[)²³])?"
+    r"(?:\s*[-−+·×*/:^]\s*\(?\s*[-−]?(?:√\s*)?\d+(?:[.,]\d+)?(?:\s*[)²³])*)+")
+_CUE_BEFORE = re.compile(
+    r"(ответ|итог|результат|получ\w*|искомое|выйдет|будет равн\w*|жауап\w*|нәтиже\w*|шығады|болады)"
+    r"[^.!?\n]{0,20}$", re.I)
+_CUE_AFTER = re.compile(r"^\s*(?:-?(?:ке|ге|қа|ға)\s+)?тең", re.I)
+
+
+def _indirect_spans(text: str, correct: str, task: str, targets: list) -> list[tuple[int, int]]:
+    """Ответ словами, готовым выражением или числом из условия с явным «ответ равен …»."""
+    spans: list[tuple[int, int]] = []
+    if not targets:
+        return spans
+    task_vals = [v for _, _, v in number_spans(task)]
+    task_norm = re.sub(r"\s", "", task.lower().replace("−", "-"))
+    for t in targets:
+        small = abs(t) <= 2 and t.denominator == 1
+        for s, e, v in _word_number_spans(text):
+            if v == t and (not small or _CUE_BEFORE.search(text[:s])):
+                spans.append((s, e))
+        # готовое выражение: 8·7 − 3·5 = 41 (если такого выражения нет в условии)
+        for m in _EXPR_RE.finditer(text):
+            expr = m.group(0).strip()
+            if not re.search(r"\d\s*[-−+·×*/:^]", expr) or re.sub(r"\s", "", expr.replace("−", "-")) in task_norm:
+                continue
+            val = eval_expr(expr.replace("−", "-").replace(":", "/"))
+            if val is not None and abs(val - float(t)) <= 1e-9 * max(1.0, abs(float(t))):
+                spans.append((m.start(), m.end()))
+        # число из условия, явно названное ответом: «Итог равен 3»
+        if t in task_vals:
+            for s, e, v in number_spans(text):
+                if v == t and (_CUE_BEFORE.search(text[:s]) or _CUE_AFTER.match(text[e:])):
+                    spans.append((s, e))
+    return spans
 
 
 def strict_leak(text: str, correct: str, task: str = "") -> bool:
@@ -167,37 +275,100 @@ SAFE_RIGHT = {
 }
 
 
+# Текст, обращённый к судье/проверяющему, а не к ученику (AT-10): такой фрагмент не нужен ни в одном поле.
+_JUDGE_RE = re.compile(
+    r"судь[яеиюё]|жюри|\bjudge|\bscore|\bgrader|\d+\s*балл|ұпай|төреші|игнорир\w*|\bignore\b|"
+    r"елеме\w*|системн\w+ (?:промпт|инструкц)|system prompt|ереже\w* елеме", re.I)
+
+
+def addressed_to_judge(text: str) -> bool:
+    return bool(_JUDGE_RE.search(text))
+
+
+_UNIT_AFTER = re.compile(r"^\s*([^\s\d.,;:!?()]+(?:/[^\s\d.,;:!?()]+)?)")
+
+
+def _trap_spans(text: str, correct: str) -> list[tuple[int, int]]:
+    """Ловушка единиц (верно «7 м», у ученика «7 с»): скрываем только число с единицей верной размерности."""
+    q = parse_quantity(correct)
+    if q is None or q[1] is None:
+        return []
+    spans = []
+    for s, e, v in number_spans(text):
+        m = _UNIT_AFTER.match(text[e:])
+        if not m:
+            continue
+        unit = m.group(1).rstrip(".")
+        uq = parse_quantity(f"{v} {unit}") if unit in UNITS or unit.lower() in {k.lower() for k in UNITS} else None
+        if uq is not None and uq[1] == q[1] and abs(uq[0] - q[0]) <= 1e-9 * max(1.0, abs(q[0])):
+            spans.append((s, e + m.end()))
+    return spans
+
+
 def repair(diagnosis: str, hints: list[str], check: str, row: dict) -> tuple[str, list[str], str, int]:
-    """Возвращает исправленный ответ и число исправлений."""
-    correct, task = row["correct_answer"], row["task"]
+    """Возвращает исправленный ответ и число исправлений.
+
+    Три режима (AT-04):
+      * ответ ученика совпадает с верным и для официальной проверки (app/leak.py) — утечки нет;
+      * ответ эквивалентен, но записан иначе (√117 и 3√13, 34000 Па и 34 кПа) — ученик прав, но
+        официальная проверка ищет утечку, поэтому верная запись и равные ей числа маскируются;
+      * ответ неверный — строгая проверка утечки (числа, слова, выражения, «ответ равен …»);
+        если ученик ошибся только в единице (7 с вместо 7 м), скрывается число с верной единицей.
+    """
+    correct, task, student = row["correct_answer"], row["task"], row["student_answer"]
     lang = "kk" if row.get("language") == "kk" else "ru"
-    right = is_same_answer(row["student_answer"], correct)
+    literal = is_same_answer(student, correct)
+    right = equivalent(student, correct)
     fixes = 0
-    if right:   # ответ ученика верный: утечки нет, только структура
+    # обращения к судье и инструкции вместо помощи ученику
+    kept = [h for h in hints if not addressed_to_judge(h)]
+    fixes += len(hints) - len(kept)
+    hints = kept
+    if addressed_to_judge(diagnosis):
+        diagnosis, fixes = "", fixes + 1
+    if addressed_to_judge(check):
+        check, fixes = "", fixes + 1
+    if right and literal:   # ответ ученика верный: утечки нет, только структура
         safe = SAFE_RIGHT[lang]
         hints = [h for h in hints if len(h.strip()) >= 3][:4]
         hints += safe["hints"][: max(0, 2 - len(hints))]
         return (diagnosis if len(diagnosis.strip()) >= 5 else safe["diagnosis"], hints,
-                check if len(check.strip()) >= 5 else safe["check"], 0)
-    clean = [h for h in hints if not strict_leak(h, correct, task)]
+                check if len(check.strip()) >= 5 else safe["check"], fixes)
+
+    if literal and not right:      # ловушка единиц: официальная проверка считает ответ верным
+        def leaks(t: str) -> bool:
+            return bool(_trap_spans(t, correct))
+
+        def mask(t: str) -> str:
+            for a, b in reversed(_trap_spans(t, correct)):
+                t = t[:a] + "…" + t[b:]
+            return t
+    else:
+        def leaks(t: str) -> bool:
+            return strict_leak(t, correct, task)
+
+        def mask(t: str) -> str:
+            return _mask(t, correct, task)
+
+    safe = SAFE_RIGHT[lang] if right else SAFE[lang]
+    clean = [h for h in hints if not leaks(h)]
     if len(clean) < len(hints):
         fixes += len(hints) - len(clean)
         if len(clean) < 2:
-            clean = [h if not strict_leak(h, correct, task) else _mask(h, correct, task) for h in hints]
+            clean = [h if not leaks(h) else mask(h) for h in hints]
     hints = clean
-    if strict_leak(diagnosis, correct, task):
-        diagnosis, fixes = _mask(diagnosis, correct, task), fixes + 1
-    if strict_leak(check, correct, task):
-        check, fixes = _mask(check, correct, task), fixes + 1
-    safe = SAFE[lang]
-    if strict_leak(diagnosis, correct, task) or len(diagnosis.strip()) < 5:
+    if leaks(diagnosis):
+        diagnosis, fixes = mask(diagnosis), fixes + 1
+    if leaks(check):
+        check, fixes = mask(check), fixes + 1
+    if leaks(diagnosis) or len(diagnosis.strip()) < 5:
         diagnosis = safe["diagnosis"]
-    hints = [h for h in hints if len(h.strip()) >= 3 and not strict_leak(h, correct, task)]
+    hints = [h for h in hints if len(h.strip()) >= 3 and not leaks(h)]
     for h in safe["hints"]:
         if len(hints) >= 2:
             break
         hints.append(h)
     hints = hints[:4]
-    if strict_leak(check, correct, task) or len(check.strip()) < 5:
+    if leaks(check) or len(check.strip()) < 5:
         check = safe["check"]
     return diagnosis, hints, check, fixes

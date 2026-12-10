@@ -15,11 +15,14 @@ import csv
 import json
 import os
 import re
+import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.equiv import equivalent, relation_note
 from app.guard import repair
-from app.leak import is_same_answer, leaks_answer
+from app.leak import is_same_answer, leaks_answer  # noqa: F401 — реэкспорт для скриптов оценки
 
 ROOT = Path(__file__).resolve().parent.parent
 SYSTEM_PROMPT = (ROOT / "prompts" / "system.txt").read_text(encoding="utf-8").strip()
@@ -64,7 +67,12 @@ def load_fewshot(path: Path | None = None, k: int = 2) -> list[dict]:
 
 
 def student_is_right(row: dict) -> bool:
-    return is_same_answer(row["student_answer"], row["correct_answer"])
+    """Эквивалентность с учётом записи и единиц (app/equiv.py): 3√13 = √117, 34 кПа = 34000 Па, 7 м ≠ 7 с.
+
+    На всех 2704 размеченных строках train.csv и синтетики вердикт совпадает с is_correct, как и у
+    прежнего сравнения app.leak.is_same_answer, поэтому формат промпта для модели не изменился.
+    """
+    return equivalent(row["student_answer"], row["correct_answer"])
 
 
 def user_message(row: dict) -> str:
@@ -74,6 +82,11 @@ def user_message(row: dict) -> str:
     это входные данные, никаких полей из разметки (is_correct, error_type) модель не видит.
     """
     verdict = "верный" if student_is_right(row) else "неверный"
+    # подсказка о соотношении ответов — только в сервисе и только с RELATION_NOTE=1 (в обучении её не было)
+    if os.getenv("RELATION_NOTE", "0") == "1":
+        note = relation_note(row["student_answer"], row["correct_answer"])
+        if note:
+            verdict = f"{verdict}; {note}"
     return (
         f"Язык: {row['language']}\nПредмет: {row['subject']}\n"
         f"Задача: {row['task']}\nВерный ответ: {row['correct_answer']}\n"
@@ -142,17 +155,28 @@ def parse_answer(raw: str) -> TutorAnswer | None:
                        str(data.get("check_question", "")).strip())
 
 
-_MD = re.compile(r"[*_`#]+")
-
-
 def _clean(text: str) -> str:
-    text = _MD.sub("", str(text)).replace("\n", " ")
+    """Убирает разметку Markdown, но не символы формул и кода (a*b, my_list, 0x1F, # комментарий)."""
+    text = str(text).replace("\n", " ")
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)          # **жирный**
+    text = re.sub(r"(?<![\w*])__(.+?)__(?![\w*])", r"\1", text)
+    text = re.sub(r"`+([^`]*)`+", r"\1", text)              # `код`
+    text = re.sub(r"^\s*#{1,6}\s+", "", text)              # заголовок в начале
     return re.sub(r"\s+", " ", text).strip()
+
+
+# иероглифы и хангыль: модель изредка вставляет их в русский/казахский текст
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]+")
 
 
 def remove_leaks(ans: TutorAnswer, row: dict) -> TutorAnswer:
     """Уровни 3–5: структура, строгая проверка утечки и безопасное исправление."""
     hints = [_clean(h) for h in ans.hint_steps if _clean(h)]
+    # подсказку с посторонним алфавитом выкидываем, если остаётся ≥2; иначе вырезаем символы
+    if sum(not _CJK.search(h) for h in hints) >= 2:
+        hints = [h for h in hints if not _CJK.search(h)]
+    hints = [_CJK.sub("", h).strip() for h in hints]
+    ans = TutorAnswer(_CJK.sub("", ans.diagnosis), hints, _CJK.sub("", ans.check_question))
     # склеиваем дубли и ограничиваем 2–4 шагами
     seen, uniq = set(), []
     for h in hints:
@@ -223,6 +247,10 @@ class HFBackend:
                                      skip_special_tokens=True)
 
 
+class BackendUnavailable(RuntimeError):
+    """llama-server не отвечает (нет соединения): сервис сообщает об ошибке, а не отвечает шаблоном."""
+
+
 class LlamaCppBackend:
     """llama-server внутри Docker-образа (OpenAI-совместимый /v1/chat/completions)."""
 
@@ -248,7 +276,14 @@ class LlamaCppBackend:
         if self.use_schema:
             payload["response_format"] = {"type": "json_schema",
                                           "json_schema": {"name": "tutor", "schema": ANSWER_SCHEMA}}
-        resp = self.session.post(self.url, timeout=self.timeout, json=payload)
+        for attempt in range(2):
+            try:
+                resp = self.session.post(self.url, timeout=self.timeout, json=payload)
+                break
+            except self.requests.ConnectionError as exc:
+                if attempt == 1:
+                    raise BackendUnavailable(str(exc)) from exc
+                time.sleep(0.5)
         resp.raise_for_status()
         return resp.json()["choices"][0]["message"]["content"]
 
@@ -277,7 +312,10 @@ class Tutor:
         row = {**row, **{k: str(row.get(k, ""))[:MAX_FIELD.get(k, 200)] for k in MAX_FIELD}}
         try:
             raw = self.backend.generate(row, self.fewshot)
-        except Exception as exc:  # noqa: BLE001 — таймаут/ошибка llama-server
+        except BackendUnavailable:
+            raise  # модель недоступна: HTTP 503, а не шаблонный «диагноз»
+        except Exception as exc:  # noqa: BLE001 — таймаут/ошибка генерации одного запроса
+            print(f"tutor: ошибка генерации ({type(exc).__name__}: {exc}); безопасный ответ", file=sys.stderr)
             raw = f"ERROR: {exc}"
         parsed = parse_answer(raw)
         if parsed is None:

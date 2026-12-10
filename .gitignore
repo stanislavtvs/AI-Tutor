@@ -4,6 +4,7 @@ __pycache__/
 bench_results.json
 models/*
 !models/.gitkeep
+!models/model.gguf.sha256
 *.gguf
 *.safetensors
 .venv/

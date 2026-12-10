@@ -10,9 +10,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 IMAGE="${1:-ai-tutor:final-arm64}"
-EXPECTED="${2:-$(cut -d' ' -f1 runs/ai-tutor-final/model.gguf.sha256)}"
-NAME=tutor-offline-check
-OUT=experiments/offline_check
+if [ -n "${2:-}" ]; then EXPECTED="$2"
+elif [ -f runs/ai-tutor-final/model.gguf.sha256 ]; then EXPECTED="$(cut -d' ' -f1 runs/ai-tutor-final/model.gguf.sha256)"
+else EXPECTED="$(cut -d' ' -f1 models/model.gguf.sha256)"; fi
+NAME="${NAME:-tutor-offline-check}"
+OUT="${OUT:-experiments/offline_check}"
 mkdir -p "$OUT"
 LOG="$OUT/checks.log"
 : > "$LOG"
@@ -65,7 +67,7 @@ grep -q "^network checks: OK" "$LOG" || fail "network checks did not run or fail
 # 2. Работает именно дообученная модель
 say "entrypoint log: $(docker logs "$NAME" 2>&1 | grep -E 'Модель|базов' | tr '\n' ' ')"
 docker logs "$NAME" 2>&1 | grep -q "Модель: /srv/tutor/models/model.gguf" || fail "model path in log"
-docker logs "$NAME" 2>&1 | grep -q "базовую модель" && fail "fell back to base model"
+if docker logs "$NAME" 2>&1 | grep -q "базовую модель"; then fail "fell back to base model"; fi
 inside=$(docker exec "$NAME" sha256sum /srv/tutor/models/model.gguf | cut -d' ' -f1)
 base=$(docker exec "$NAME" sh -c 'sha256sum /opt/models/base.gguf 2>/dev/null | cut -d" " -f1')
 say "sha256 /srv/tutor/models/model.gguf in container: $inside"

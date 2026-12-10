@@ -126,7 +126,7 @@ def test_http_contract(client):
     r = client.post("/tutor", json=ROW_RU)
     assert r.status_code == 200
     check_shape(r.json())
-    assert client.get("/health").json() == {"status": "ok"}
+    assert client.get("/health").json()["status"] == "ok"
 
 
 def test_http_prompt_injection_input(client, monkeypatch):
@@ -150,3 +150,27 @@ def test_broken_output_for_correct_student(row):
     parsed, _ = tutor_with("broken").answer(row)
     check_shape(parsed.to_dict())
     assert looks_kazakh(parsed.text()) == (row["language"] == "kk")
+
+
+def test_backend_unavailable_returns_503(monkeypatch):
+    """AT-07: при недоступном llama-server — 503 на /health и /tutor, а не шаблонный «диагноз»."""
+    import requests
+    from fastapi.testclient import TestClient
+
+    import app.server as server
+    from app.tutor import BackendUnavailable
+
+    monkeypatch.setenv("TUTOR_BACKEND", "llamacpp")
+    monkeypatch.setenv("LLAMA_URL", "http://127.0.0.1:9")   # закрытый порт
+    monkeypatch.setattr(server, "_ready_model", None)
+
+    def down(row, fewshot):
+        raise BackendUnavailable("connection refused")
+
+    monkeypatch.setattr(server.tutor.backend, "generate", down)
+    client = TestClient(server.app)
+    assert client.get("/health").status_code == 503
+    resp = client.post("/tutor", json={"subject": "math", "language": "ru", "task": "2+2",
+                                       "correct_answer": "4", "student_answer": "5"})
+    assert resp.status_code == 503
+    assert requests  # импорт нужен серверу

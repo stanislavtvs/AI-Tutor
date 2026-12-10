@@ -30,6 +30,9 @@ REPO = Path(__file__).resolve().parent.parent
 WORK = Path(os.getenv("WORK_DIR", "/kaggle/working"))
 LLAMA_TAG = "b13075"                      # та же версия, что в базовом образе организатора
 MODEL_ID = "Qwen/Qwen3.5-0.8B"
+# Ревизия весов на Hugging Face (AT-09). Последний коммит репозитория модели — 2026-03-02, задолго до
+# обучения финальной модели 2026-12-10, поэтому финальный запуск (без явной ревизии) использовал именно её.
+MODEL_REVISION = os.getenv("MODEL_REVISION", "2fc06364715b967f1860aea9cf38778875588b17")
 LOGS = WORK / "logs"
 # тяжёлые служебные файлы — вне /kaggle/working, чтобы не попадать в Output даже при сбое
 SCRATCH = Path(os.getenv("SCRATCH_DIR", "/tmp/aitutor"))
@@ -233,14 +236,14 @@ def main() -> None:
     os.chdir(REPO)
 
     cfgs = [json.loads((REPO / c).read_text()) for c in args.configs]
-    results = {"env": env_info(), "configs": cfgs, "final": args.final, "runs": {}}
+    results = {"env": {**env_info(), "model_id": MODEL_ID, "model_revision": MODEL_REVISION}, "configs": cfgs, "final": args.final, "runs": {}}
     log(json.dumps(results["env"]))
 
     SCRATCH.mkdir(parents=True, exist_ok=True)
     model_dir = SCRATCH / "base-model"
     if not (model_dir / "config.json").exists():
         from huggingface_hub import snapshot_download
-        snapshot_download(MODEL_ID, local_dir=str(model_dir))
+        snapshot_download(MODEL_ID, revision=MODEL_REVISION, local_dir=str(model_dir))
     results["data_stats"] = {}
     for cfg in cfgs:
         if args.no_synth:
