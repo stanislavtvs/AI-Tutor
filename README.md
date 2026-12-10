@@ -8,16 +8,16 @@
 | | |
 | --- | --- |
 | Модель | Qwen/Qwen3.5-0.8B, дообученная LoRA-SFT в Kaggle (T4), слитая и сконвертированная в GGUF (llama.cpp b13075) |
-| Kaggle-ноутбук | `kaggle/ai-tutor-train.ipynb`; на Kaggle — https://www.kaggle.com/code/kirichenkostanislav/ai-tutor-final (доступ для жюри открывает владелец) |
+| Финальный Kaggle-ноутбук | [https://www.kaggle.com/code/kirichenkostanislav/ai-tutor-final](https://www.kaggle.com/code/kirichenkostanislav/ai-tutor-final) — прогон `ai-tutor-final`, из Output которого взят `model.gguf` (sha256 `d7e6c1c8…92baa0c`); копия в репозитории — `kaggle/ai-tutor-train.ipynb` |
 | Модель для образа | `models/model.gguf` из релиза репозитория: LoRA r64 на всех данных, Q6_K, 601 МБ, sha256 `d7e6c1c8…92baa0c` |
-| Итог | полный `check.csv` в контейнере: JSON 100%, утечки 0%, язык 100%, среднее 6.4 с — [`FINAL_REPORT.md`](FINAL_REPORT.md) |
-| Отчёт бенча | [`BENCH_REPORT.md`](BENCH_REPORT.md) — полный прогон `data/check.csv` |
+| Итог | полный `check.csv` в контейнере: JSON 100%, утечки 0%, язык 100%, среднее 6.38 с, p95 8.40 с — [`FINAL_REPORT.md`](FINAL_REPORT.md) |
+| Отчёт бенча | [`BENCH_REPORT.md`](BENCH_REPORT.md) — полный прогон `data/check.csv` на коммите `7dc1daa`; код сервиса с тех пор не менялся |
 | Эксперименты | [`EXPERIMENTS.md`](EXPERIMENTS.md), [`EXPERIMENTS_TABLE.md`](EXPERIMENTS_TABLE.md), итог — [`FINAL_REPORT.md`](FINAL_REPORT.md) |
 | ИИ-инструменты | [`AI_USAGE.md`](AI_USAGE.md) |
 | Офлайн-проверка | `scripts/verify_offline.sh` → [`experiments/offline_check/`](experiments/offline_check): образ без сети, sha256 модели в контейнере, полный бенч |
 | Аудит | [`AUDIT.md`](AUDIT.md) (утверждения → доказательства → команды), правила для агентов — [`AGENTS.md`](AGENTS.md), sha256 артефактов — `artifacts_manifest.json` |
-| Независимые аудиты и исправления | отчёты Codex: первый — [`audit/AUDIT_REPORT.md`](audit/AUDIT_REPORT.md) (CONDITIONAL PASS), повторный — [`audit/AUDIT_REPORT_02.md`](audit/AUDIT_REPORT_02.md), третья целевая проверка — [`audit/AUDIT_REPORT_03.md`](audit/AUDIT_REPORT_03.md); устранение замечаний — [`AUDIT_REMEDIATION.md`](AUDIT_REMEDIATION.md); новые задачи для оценки — `devsets/` |
-| Проверка на amd64 | [`docs/AMD64_VERIFICATION.md`](docs/AMD64_VERIFICATION.md), `scripts/verify_amd64.sh` — сборка из официального базового образа на x86-64 и полный прогон |
+| Независимые аудиты и исправления | отчёты Codex: первый — [`audit/AUDIT_REPORT.md`](audit/AUDIT_REPORT.md) (CONDITIONAL PASS), повторный — [`audit/AUDIT_REPORT_02.md`](audit/AUDIT_REPORT_02.md), третья целевая проверка — [`audit/AUDIT_REPORT_03.md`](audit/AUDIT_REPORT_03.md); финальная проверка Codex подтвердила исправления, ветка `audit-remediation` (`07dd68e`) влита в `main`; устранение замечаний — [`AUDIT_REMEDIATION.md`](AUDIT_REMEDIATION.md); новые задачи для оценки — `devsets/` |
+| Проверка на amd64 | **пока не выполнена.** [`docs/AMD64_VERIFICATION.md`](docs/AMD64_VERIFICATION.md), `scripts/verify_amd64.sh` — сборка из официального базового образа на x86-64 и полный прогон |
 
 ## Подход
 
