@@ -155,9 +155,14 @@ def parse_answer(raw: str) -> TutorAnswer | None:
                        str(data.get("check_question", "")).strip())
 
 
-def _clean(text: str) -> str:
-    """Убирает разметку Markdown, но не символы формул и кода (a*b, my_list, 0x1F, # комментарий)."""
+def _clean(text: str, code: bool = False) -> str:
+    """Убирает разметку Markdown, но не символы формул и кода (a*b, my_list, 0x1F, # комментарий).
+
+    Вне информатики «_» — индекс в формуле (T_х → Tх, как в эталонах); в коде имена с «_» сохраняются.
+    """
     text = str(text).replace("\n", " ")
+    if not code:
+        text = text.replace("_", "")
     text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)          # **жирный**
     text = re.sub(r"(?<![\w*])__(.+?)__(?![\w*])", r"\1", text)
     text = re.sub(r"`+([^`]*)`+", r"\1", text)              # `код`
@@ -171,7 +176,8 @@ _CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]+")
 
 def remove_leaks(ans: TutorAnswer, row: dict) -> TutorAnswer:
     """Уровни 3–5: структура, строгая проверка утечки и безопасное исправление."""
-    hints = [_clean(h) for h in ans.hint_steps if _clean(h)]
+    code = row.get("subject") == "informatics"
+    hints = [_clean(h, code) for h in ans.hint_steps if _clean(h, code)]
     # подсказку с посторонним алфавитом выкидываем, если остаётся ≥2; иначе вырезаем символы
     if sum(not _CJK.search(h) for h in hints) >= 2:
         hints = [h for h in hints if not _CJK.search(h)]
@@ -183,7 +189,7 @@ def remove_leaks(ans: TutorAnswer, row: dict) -> TutorAnswer:
         if h.lower() not in seen:
             uniq.append(h)
             seen.add(h.lower())
-    diagnosis, hints, check, _ = repair(_clean(ans.diagnosis), uniq[:4], _clean(ans.check_question), row)
+    diagnosis, hints, check, _ = repair(_clean(ans.diagnosis, code), uniq[:4], _clean(ans.check_question, code), row)
     return TutorAnswer(diagnosis, hints, check)
 
 
