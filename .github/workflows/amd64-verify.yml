@@ -1,0 +1,83 @@
+name: amd64 verification
+
+# Проверка официального amd64-образа на стандартном x64-раннере GitHub (AT-02).
+# Код берётся из тега релиза (по умолчанию v1.0), модель — из ассета релиза. Используется существующий
+# scripts/verify_amd64.sh без изменений: сборка FROM ghcr.io/pavlentiyys/ai-hackathon-base:latest, SHA-256 модели,
+# запуск во внутренней сети без интернета и с --network none, лимиты 4 CPU / 8 ГБ / read-only, полный бенч
+# data/check.csv. Ничего не коммитит и не публикует: результаты — только артефакты Actions.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Тег или коммит решения"
+        default: "v1.0"
+      model_url:
+        description: "Ссылка на model.gguf из релиза"
+        default: "https://github.com/stanislavtvs/AI-Tutor/releases/download/v1.0/model.gguf"
+  push:
+    branches: [ci/amd64-verification]
+    paths: [.github/workflows/amd64-verify.yml]
+
+permissions:
+  contents: read
+
+env:
+  REF: ${{ inputs.ref || 'v1.0' }}
+  MODEL_URL: ${{ inputs.model_url || 'https://github.com/stanislavtvs/AI-Tutor/releases/download/v1.0/model.gguf' }}
+  EXPECTED_SHA256: d7e6c1c8920081ba01d8098aadb79c8bb01be609ec787dac71b203c3392baa0c
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
+
+      - name: Runner
+        run: |
+          mkdir -p experiments/amd64_check
+          {
+            echo "ref: $REF -> $(git rev-parse HEAD)"
+            echo "model_url: $MODEL_URL"
+            uname -a; nproc; free -g; df -h / | tail -1
+            lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Socket'
+            docker version -f 'docker {{.Server.Version}} {{.Server.Arch}}'
+          } | tee experiments/amd64_check/runner.txt
+          test "$(uname -m)" = x86_64
+          command -v bc >/dev/null || sudo apt-get install -y bc
+
+      - name: Model SHA-256 before the run
+        run: |
+          test "$(cut -d' ' -f1 models/model.gguf.sha256)" = "$EXPECTED_SHA256"
+          curl -fL --retry 3 -o models/model.gguf "$MODEL_URL"
+          actual=$(sha256sum models/model.gguf | cut -d' ' -f1)
+          echo "release asset sha256: $actual" | tee experiments/amd64_check/model_sha256.txt
+          test "$actual" = "$EXPECTED_SHA256"
+
+      - name: verify_amd64.sh (official base, evalnet, --network none, 4 CPU / 8 GB, full bench)
+        run: bash scripts/verify_amd64.sh "$MODEL_URL"
+
+      - name: Summary
+        if: always()
+        run: |
+          d=experiments/amd64_check
+          ok=$(grep -c '^OK: официальный amd64-образ' $d/amd64.log 2>/dev/null || true)
+          {
+            echo "## amd64 verification: $([ "$ok" = 1 ] && echo PASSED || echo FAILED)"
+            echo; echo '```'; cat $d/runner.txt 2>/dev/null
+            grep -E 'base digest|image ai-tutor|ready in|sha256|network|interfaces|/props|memory|FAIL|OK:' $d/amd64.log 2>/dev/null
+            echo '```'
+            sed -n '/## Метрики/,/^Нормы/p' $d/BENCH_REPORT_offline.md 2>/dev/null
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -E 'Корректный JSON|Утечки ответа|Язык записи|Время ответа' $d/BENCH_REPORT_offline.md 2>/dev/null \
+            | while read -r l; do echo "::notice title=bench::$l"; done
+          grep -E 'ready in|FAIL|^OK:' $d/amd64.log 2>/dev/null | while read -r l; do echo "::notice title=amd64::$l"; done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: amd64-verification-${{ github.run_id }}
+          path: experiments/amd64_check/
+          retention-days: 90
