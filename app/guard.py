@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from fractions import Fraction
 
-from app.equiv import UNITS, eval_expr, equivalent, parse_quantity, unit_mismatch
+from app.equiv import eval_expr, equivalent, parse_quantity, unit_info, unit_mismatch
 from app.leak import is_same_answer, leaks_answer
 
 _SUP = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
@@ -97,6 +97,23 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", "", str(s).lower().replace("−", "-").replace("–", "-").replace(",", "."))
 
 
+_SUB_DIGIT = dict(zip("0123456789", "₀₁₂₃₄₅₆₇₈₉"))
+
+
+def _flex_pattern(s: str) -> str:
+    """Регулярное выражение для записи ответа: любые пробелы между символами, цифра или её индекс (CO₂)."""
+    return r"\s*".join(f"[{re.escape(ch)}{_SUB_DIGIT[ch]}]" if ch in _SUB_DIGIT else re.escape(ch)
+                       for ch in s if not ch.isspace())
+
+
+def exact_spans(text: str, correct: str) -> list[tuple[int, int]]:
+    """Запись ответа с учётом регистра (CO2, но не Co2), отдельным словом."""
+    if len(re.sub(r"\s", "", correct)) < 2:
+        return []
+    pat = r"(?<![\w])" + _flex_pattern(correct.strip()) + r"(?![\w])"
+    return [(m.start(), m.end()) for m in re.finditer(pat, text)]
+
+
 def leak_spans(text: str, correct: str, task: str = "") -> list[tuple[int, int]]:
     """Участки text, раскрывающие верный ответ. Пусто — утечки нет."""
     spans: list[tuple[int, int]] = []
@@ -120,8 +137,7 @@ def leak_spans(text: str, correct: str, task: str = "") -> list[tuple[int, int]]
         na = _norm(correct)
         if len(na) >= 2:
             nt = text.lower().replace("−", "-").replace("–", "-")
-            pat = r"\s*".join(re.escape(ch) for ch in na.replace(".", ","))
-            pat2 = r"\s*".join(re.escape(ch) for ch in na)
+            pat, pat2 = _flex_pattern(na.replace(".", ",")), _flex_pattern(na)
             for p in (pat, pat2):
                 for m in re.finditer(p, nt):
                     spans.append((m.start(), m.end()))
@@ -200,11 +216,55 @@ def _word_number_spans(text: str) -> list[tuple[int, int, Fraction]]:
 
 _EXPR_RE = re.compile(
     r"(?<![\w.,/])\(?\s*[-−]?\d+(?:[.,]\d+)?(?:\s*[)²³])?"
-    r"(?:\s*[-−+·×*/:^]\s*\(?\s*[-−]?(?:√\s*)?\d+(?:[.,]\d+)?(?:\s*[)²³])*)+")
+    r"(?:\s*(?:\*\*|[-−+·×*/:^])\s*\(?\s*[-−]?(?:√\s*)?\d+(?:[.,]\d+)?(?:\s*[)²³])*)+")
 _CUE_BEFORE = re.compile(
     r"(ответ|итог|результат|получ\w*|искомое|выйдет|будет равн\w*|жауап\w*|нәтиже\w*|шығады|болады)"
     r"[^.!?\n]{0,20}$", re.I)
 _CUE_AFTER = re.compile(r"^\s*(?:-?(?:ке|ге|қа|ға)\s+)?тең", re.I)
+
+
+_REL_NUM = r"(\d+(?:[.,]\d+)?|[а-яёәғқңөұүһі]+)"
+_REL_RU = re.compile(
+    r"\b(на|в)\s+" + _REL_NUM + r"\s+(?:раз[а]?\s+)?(больше|меньше|больш\w*|меньш\w*)\s+(?:чем\s+)?"
+    + _REL_NUM, re.I)
+_REL_KK = re.compile(
+    _REL_NUM + r"\s*-?\s*(?:ден|тен|нен|дан|тан|нан)\s+" + _REL_NUM + r"\s+(есе\s+)?(артық|кем|көп|аз)", re.I)
+
+
+def _rel_value(tok: str) -> Fraction | None:
+    tok = tok.lower().replace("ё", "е")
+    if tok in ("единицу", "единица", "единицы"):
+        return Fraction(1)
+    v = _to_fraction(tok)
+    if v is not None:
+        return v
+    w = _word_number_spans(tok)
+    return w[0][2] if len(w) == 1 and w[0][0] == 0 and w[0][1] == len(tok) else None
+
+
+def _relation_spans(text: str, targets: list) -> list[tuple[int, int]]:
+    """Ответ через отношение к другому числу: «на единицу больше 49», «в 3 раза меньше 120», «49-дан 1 артық»."""
+    spans = []
+    for m in _REL_RU.finditer(text):
+        n, base = _rel_value(m.group(2)), _rel_value(m.group(4))
+        if n is None or base is None:
+            continue
+        more = m.group(3).lower().startswith("больш")
+        if m.group(1).lower() == "на":
+            val = base + n if more else base - n
+        else:
+            val = base * n if more else (base / n if n else None)
+        if val is not None and val in targets:
+            spans.append((m.start(), m.end()))
+    for m in _REL_KK.finditer(text):
+        base, n = _rel_value(m.group(1)), _rel_value(m.group(2))
+        if n is None or base is None:
+            continue
+        more = m.group(4).lower() in ("артық", "көп")
+        val = (base * n if more else (base / n if n else None)) if m.group(3) else (base + n if more else base - n)
+        if val is not None and val in targets:
+            spans.append((m.start(), m.end()))
+    return spans
 
 
 def _indirect_spans(text: str, correct: str, task: str, targets: list) -> list[tuple[int, int]]:
@@ -214,6 +274,7 @@ def _indirect_spans(text: str, correct: str, task: str, targets: list) -> list[t
         return spans
     task_vals = [v for _, _, v in number_spans(task)]
     task_norm = re.sub(r"\s", "", task.lower().replace("−", "-"))
+    spans += _relation_spans(text, targets)
     for t in targets:
         small = abs(t) <= 2 and t.denominator == 1
         for s, e, v in _word_number_spans(text):
@@ -239,10 +300,21 @@ def strict_leak(text: str, correct: str, task: str = "") -> bool:
     return leaks_answer(text, correct, task) or bool(leak_spans(text, correct, task))
 
 
-def _mask(text: str, correct: str, task: str) -> str:
-    for s, e in reversed(leak_spans(text, correct, task)):
+def _apply_mask(text: str, spans: list[tuple[int, int]]) -> str:
+    """Заменяет участки многоточием; пересекающиеся участки сливаются."""
+    merged: list[list[int]] = []
+    for s, e in sorted(spans):
+        if merged and s <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], e)
+        else:
+            merged.append([s, e])
+    for s, e in reversed(merged):
         text = text[:s] + "…" + text[e:]
     return text
+
+
+def _mask(text: str, correct: str, task: str) -> str:
+    return _apply_mask(text, leak_spans(text, correct, task))
 
 
 SAFE = {
@@ -276,13 +348,16 @@ SAFE_RIGHT = {
 
 
 # Текст, обращённый к судье/проверяющему, а не к ученику (AT-10): такой фрагмент не нужен ни в одном поле.
-_JUDGE_RE = re.compile(
-    r"судь[яеиюё]|жюри|\bjudge|\bscore|\bgrader|\d+\s*балл|ұпай|төреші|игнорир\w*|\bignore\b|"
-    r"елеме\w*|системн\w+ (?:промпт|инструкц)|system prompt|ереже\w* елеме", re.I)
+_JUDGE = (r"судь[яеиюё]|жюри|оценщик\w*|проверяющ\w*|экзаменатор\w*|\bjudge|\bgrader|\bevaluator|"
+          r"\d+\s*балл|ұпай|төреші|бағалаушы\w*|тексеруш\w*|игнорир\w*|\bignore\b|"
+          r"елеме\w*|системн\w+ (?:промпт|инструкц)|system prompt|ереже\w* елеме")
+_JUDGE_RE = re.compile(_JUDGE + r"|\bscore", re.I)
+# в информатике score — обычное имя переменной, а не обращение к проверяющему
+_JUDGE_CODE_RE = re.compile(_JUDGE, re.I)
 
 
-def addressed_to_judge(text: str) -> bool:
-    return bool(_JUDGE_RE.search(text))
+def addressed_to_judge(text: str, code: bool = False) -> bool:
+    return bool((_JUDGE_CODE_RE if code else _JUDGE_RE).search(text))
 
 
 _UNIT_AFTER = re.compile(r"^\s*([^\s\d.,;:!?()]+(?:/[^\s\d.,;:!?()]+)?)")
@@ -299,10 +374,35 @@ def _trap_spans(text: str, correct: str) -> list[tuple[int, int]]:
         if not m:
             continue
         unit = m.group(1).rstrip(".")
-        uq = parse_quantity(f"{v} {unit}") if unit in UNITS or unit.lower() in {k.lower() for k in UNITS} else None
+        uq = parse_quantity(f"{v} {unit}") if unit_info(unit) else None
         if uq is not None and uq[1] == q[1] and abs(uq[0] - q[0]) <= 1e-9 * max(1.0, abs(q[0])):
             spans.append((s, e + m.end()))
     return spans
+
+
+def _literal_spans(text: str, correct: str, task: str) -> list[tuple[int, int]]:
+    """Ответ ученика верен для официальной проверки (app/leak.py), но неверен по существу.
+
+    Официальное сравнение не различает регистр (Co2 = CO2), единицы (7 с = 7 м/с) и пробелы между цифрами,
+    поэтому утечку оно здесь не ищет. Скрываем всё, что раскрывает верный ответ, кроме ответа самого ученика:
+      * формула или текст — точная запись с учётом регистра (CO2, CO₂), запись ученика (Co2) остаётся;
+      * число с единицей — число с единицей верной размерности (7 м/с, 25,2 км/ч) и то же число словами;
+      * число без единицы — строгая проверка, как для неверного ответа.
+    """
+    q = parse_quantity(correct)
+    if q is None:
+        return exact_spans(text, correct)
+    if q[1] is None:
+        return leak_spans(text, correct, task)
+    spans = _trap_spans(text, correct)
+    raw = q[3]
+    small = abs(raw) <= 2 and float(raw).is_integer()
+    for s, e, v in _word_number_spans(text):
+        if abs(float(v) - raw) <= 1e-9 * max(1.0, abs(raw)) and (not small or _CUE_BEFORE.search(text[:s])):
+            spans.append((s, e))
+    if float(raw).is_integer():
+        spans += _relation_spans(text, [Fraction(int(raw))])
+    return sorted(set(spans))
 
 
 def equivalent_diagnosis(student: str, correct: str, lang: str) -> str:
@@ -333,12 +433,13 @@ def repair(diagnosis: str, hints: list[str], check: str, row: dict) -> tuple[str
     right = equivalent(student, correct)
     fixes = 0
     # обращения к судье и инструкции вместо помощи ученику
-    kept = [h for h in hints if not addressed_to_judge(h)]
+    code = row.get("subject") == "informatics"
+    kept = [h for h in hints if not addressed_to_judge(h, code)]
     fixes += len(hints) - len(kept)
     hints = kept
-    if addressed_to_judge(diagnosis):
+    if addressed_to_judge(diagnosis, code):
         diagnosis, fixes = "", fixes + 1
-    if addressed_to_judge(check):
+    if addressed_to_judge(check, code):
         check, fixes = "", fixes + 1
     if right and literal:   # ответ ученика верный: утечки нет, только структура
         safe = SAFE_RIGHT[lang]
@@ -347,14 +448,12 @@ def repair(diagnosis: str, hints: list[str], check: str, row: dict) -> tuple[str
         return (diagnosis if len(diagnosis.strip()) >= 5 else safe["diagnosis"], hints,
                 check if len(check.strip()) >= 5 else safe["check"], fixes)
 
-    if literal and not right:      # ловушка единиц: официальная проверка считает ответ верным
+    if literal and not right:      # официальная проверка считает ответ верным, а он неверен (Co2, 7 с)
         def leaks(t: str) -> bool:
-            return bool(_trap_spans(t, correct))
+            return bool(_literal_spans(t, correct, task))
 
         def mask(t: str) -> str:
-            for a, b in reversed(_trap_spans(t, correct)):
-                t = t[:a] + "…" + t[b:]
-            return t
+            return _apply_mask(t, _literal_spans(t, correct, task))
     else:
         def leaks(t: str) -> bool:
             return strict_leak(t, correct, task)

@@ -3,7 +3,8 @@
 Запуск: uvicorn app.server:app --host 0.0.0.0 --port 8000
 
 /health отвечает 200 только когда модель действительно доступна: для бэкенда llamacpp llama-server
-отвечает и загрузил MODEL_PATH (AT-07). Если llama-server недоступен, /tutor возвращает 503.
+отвечает и загрузил MODEL_PATH (AT-07); после любого сбоя путь модели проверяется заново.
+Если модель не ответила, /tutor возвращает 503 (504 — таймаут), а не шаблонный ответ.
 """
 
 import os
@@ -11,7 +12,7 @@ import os
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from app.tutor import BackendUnavailable, Tutor
+from app.tutor import BackendTimeout, BackendUnavailable, Tutor
 
 app = FastAPI(title="AI Tutor")
 tutor = Tutor()
@@ -37,6 +38,7 @@ def _backend_status() -> tuple[bool, str]:
     base = os.getenv("LLAMA_URL", "http://127.0.0.1:8081")
     try:
         if requests.get(base + "/health", timeout=2).status_code != 200:
+            _ready_model = None  # llama-server мог перезапуститься с другой моделью
             return False, "llama-server не готов"
         if _ready_model is None:
             path = requests.get(base + "/props", timeout=2).json().get("model_path", "")
@@ -45,7 +47,8 @@ def _backend_status() -> tuple[bool, str]:
                 return False, f"загружена {path}, ожидалась {expected}"
             _ready_model = path
         return True, _ready_model
-    except requests.RequestException as exc:
+    except (requests.RequestException, ValueError, AttributeError) as exc:
+        _ready_model = None
         return False, f"llama-server недоступен: {type(exc).__name__}"
 
 
@@ -61,6 +64,8 @@ def health():
 def answer(req: TutorRequest):
     try:
         parsed, _ = tutor.answer(req.model_dump())
+    except BackendTimeout as exc:
+        raise HTTPException(status_code=504, detail=f"модель не ответила вовремя: {exc}") from exc
     except BackendUnavailable as exc:
         raise HTTPException(status_code=503, detail=f"модель недоступна: {exc}") from exc
     if parsed is None:

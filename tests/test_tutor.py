@@ -85,12 +85,13 @@ def test_answer_always_valid_and_leak_free(raw):
     assert "**" not in parsed.text()
 
 
-@pytest.mark.parametrize("exc", [TimeoutError("timeout"), ConnectionError("down")])
-def test_backend_errors_give_safe_answer(exc):
-    parsed, raw = tutor_with(exc).answer(ROW_KK)
-    check_shape(parsed.to_dict())
-    assert raw.startswith("ERROR")
-    assert looks_kazakh(parsed.text())
+@pytest.mark.parametrize("exc", [TimeoutError("timeout"), ConnectionError("down"), RuntimeError("boom")])
+def test_backend_errors_are_explicit(exc):
+    """Повторный аудит (AT-07): сбой бэкенда — явная ошибка, а не шаблон, выдающий себя за ответ модели."""
+    from app.tutor import BackendUnavailable
+
+    with pytest.raises(BackendUnavailable):
+        tutor_with(exc).answer(ROW_KK)
 
 
 def test_language_of_fallback_ru():

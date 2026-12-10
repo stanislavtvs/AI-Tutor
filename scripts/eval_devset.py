@@ -47,7 +47,10 @@ def main() -> None:
     with out.open("w", encoding="utf-8") as f:
         for i, row in enumerate(rows, 1):
             t0 = time.perf_counter()
-            parsed, raw = tutor.answer(row)
+            try:
+                parsed, raw = tutor.answer(row)
+            except Exception as exc:  # noqa: BLE001 — модель не ответила: пустой ответ, как в бенче
+                parsed, raw = None, f"ERROR: {exc}"
             dt = time.perf_counter() - t0
             rec = {"id": row["id"], "label": args.label or root.name, "app_root": str(root),
                    "model_path": props.get("model_path"), "latency": round(dt, 3), "raw": raw,

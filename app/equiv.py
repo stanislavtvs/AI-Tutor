@@ -117,6 +117,26 @@ for _k in UNITS:
         _LOWER[_k.lower()] = ""
 _DEG_C = {"°c", "°с", "℃"}  # латинская и кириллическая «с»
 
+
+def _simple_unit(u: str) -> str:
+    """Каноническое имя единицы из таблицы: точный регистр, затем однозначный нижний. Иначе ''."""
+    if u in UNITS:
+        return u
+    return _LOWER.get(u.lower(), "")
+
+
+def unit_info(unit: str):
+    """(множитель к СИ, размерность) для единицы из таблицы или составной «A/B» (моль/м³, ммоль/л, г/дм³)."""
+    canon = _simple_unit(unit)
+    if canon:
+        return UNITS[canon]
+    if unit.count("/") == 1:
+        num, den = (_simple_unit(x.strip()) for x in unit.split("/"))
+        if num and den and UNITS[num][1] != _NONE and UNITS[den][1] != _NONE:
+            (fa, da), (fb, db) = UNITS[num], UNITS[den]
+            return fa / fb, tuple(x - y for x, y in zip(da, db))
+    return None
+
 # ---------------------------------------------------------------- нормализация
 
 _SUP = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
@@ -199,22 +219,24 @@ _UNIT_KEYS = sorted(UNITS, key=len, reverse=True)
 
 def _split_unit(s: str):
     """«34 кПа» -> ('34', 'кПа'). Сначала точное совпадение регистра, затем однозначное без регистра."""
-    tail_re = re.compile(r"^(.*?[\d)πi])\s*([^\d\s()][^\d()]*?(?:[²³23])?)$")
+    # степень 10 в надстрочной записи (3·10⁻⁷ м) относится к числу, а не к единице
+    tail_re = re.compile(r"^(.*?[\d)πi⁰¹²³⁴⁵⁶⁷⁸⁹])\s*([^\d\s()⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺][^\d()]*?(?:[²³23])?)$")
     m = tail_re.match(s)
     if not m:
         return s, ""
     head, unit = m.group(1), m.group(2).strip().replace(".", "").replace("  ", " ")
     unit = re.sub(r"\s+", " ", unit)
-    if unit in UNITS:
-        return head, unit
-    canon = _LOWER.get(unit.lower(), "")
-    return (head, canon) if canon else (s, None)
+    canon = _simple_unit(unit)
+    if canon:
+        return head, canon
+    return (head, unit) if unit_info(unit) else (s, None)
 
 
 def parse_quantity(text: str):
     """«34 кПа» -> (34000.0, dim, 'кПа', 34.0). Без единицы — (v, None, '', v). Не разобрано — None."""
     s = norm_text(text, lower=False)
-    s = re.sub(r"^[A-Za-zА-Яа-яӘәҒғҚқҢңӨөҰұҮүҺһІі]{1,3}\s*(?:=|≈)\s*", "", s)  # «x = 5», «v ≈ 3»
+    # «x = 5», «v ≈ 3», «x₁ = 2», «x_2 = 7»
+    s = re.sub(r"^[A-Za-zА-Яа-яӘәҒғҚқҢңӨөҰұҮүҺһІі]{1,3}(?:_?\d|[₀-₉])?\s*(?:=|≈)\s*", "", s)
     s = s.replace("≈", "").strip()
     low = s.lower()
     for c in _DEG_C:
@@ -238,14 +260,14 @@ def parse_quantity(text: str):
             total, dim0 = total + q[0], q[1]
         else:
             last = parts[-1][1]
-            return total, dim0, last, total / UNITS[_split_unit("1 " + last)[1] or last][0]
+            return total, dim0, last, total / unit_info(_split_unit("1 " + last)[1] or last)[0]
     head, unit = _split_unit(s)
     if not unit:
         return None
     v = eval_expr(head.strip())
     if v is None:
         return None
-    factor, dim = UNITS[unit]
+    factor, dim = unit_info(unit)
     return v * factor, dim, unit, v
 
 
@@ -260,7 +282,9 @@ def _decimals(text: str) -> int | None:
 def _close(a: float, b: float, rel: float = 1e-9) -> bool:
     if float(a).is_integer() and float(b).is_integer():
         return a == b
-    return math.isclose(a, b, rel_tol=rel, abs_tol=1e-12)
+    # только относительный допуск: абсолютный (1e-12) делал равными любые малые величины в СИ
+    # (8e-19 Дж и 5,6e-19 Дж, 0 и 1e-13)
+    return math.isclose(a, b, rel_tol=rel, abs_tol=0.0)
 
 
 def _symbolic(text: str) -> bool:
@@ -277,9 +301,16 @@ def _rounded_equal(exact_text: str, exact: float, approx_text: str, approx: floa
     return abs(exact - approx) <= 0.5 * 10 ** -d * (1 + 1e-9)
 
 
+def _squash(s: str) -> str:
+    """Убирает пробелы, но не между цифрами: «4 5» ≠ «45». Разделитель тысяч «1 234» — допустим."""
+    s = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))", "", s)
+    s = re.sub(r"(?<=\d)\s+(?=\d)", "\u2423", s)
+    return re.sub(r"\s", "", s)
+
+
 def _numbers_list(text: str) -> list[float] | None:
     """«x₁ = 2, x₂ = −3» / «2; −3» / «2 и −3» -> [2, −3]. Одиночное значение — None."""
-    s = norm_text(text).translate(str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789"))
+    s = norm_text(text)
     parts = [p for p in re.split(r"\s*;\s*|,\s+|\s+и\s+|\s+және\s+|\s+or\s+|\s+или\s+|\s+немесе\s+", s) if p]
     if len(parts) < 2:
         return None
@@ -297,9 +328,11 @@ def equivalent(student: str, correct: str) -> bool:
     a, b = norm_text(student, lower=False), norm_text(correct, lower=False)
     if not a or not b:
         return False
-    if re.sub(r"\s", "", a) == re.sub(r"\s", "", b):
+    ia, ib = _squash(a), _squash(b)
+    if ia == ib:
         return True
-    ia, ib = re.sub(r"[\s\u00a0]", "", a), re.sub(r"[\s\u00a0]", "", b)
+    if "\u2423" in ia + ib and re.sub("\u2423", "", ia) == re.sub("\u2423", "", ib):
+        return False  # «4 5» и «45»: пробел между цифрами — не разделитель тысяч
     if re.fullmatch(r"-?\d+", ia) and re.fullmatch(r"-?\d+", ib):
         return int(ia) == int(ib)  # целые сравниваем точно: двоичные строки, большие числа
     la, lb = _numbers_list(student), _numbers_list(correct)
@@ -311,7 +344,7 @@ def equivalent(student: str, correct: str) -> bool:
         # нечисловой ответ. Регистр важен в формулах и коде (CO ≠ Co), в словах — нет.
         if re.search(r"[A-Z]", a + b):
             return False
-        return re.sub(r"\s", "", a.lower()) == re.sub(r"\s", "", b.lower())
+        return ia.lower() == ib.lower()
     (va, da, ua, ra), (vb, db, ub, rb) = qa, qb
     if da == ("°c",) or db == ("°c",):
         return da == db and _close(va, vb)
@@ -322,11 +355,14 @@ def equivalent(student: str, correct: str) -> bool:
     if da is None and db is None:
         return _close(va, vb) or _rounded_equal(correct, vb, student, va) \
             or _rounded_equal(student, va, correct, vb)
-    # единица указана только с одной стороны: сравниваем записанные числа (ученик опустил единицу)
-    if (ua == "%") != (ub == "%"):
-        # 25 % = 0,25 и 25 % = 25 (знак процента опущен)
-        return _close(va, vb) or _close(ra, rb)
-    return _close(ra, rb)
+    # единица указана только с одной стороны
+    if ua == "%" or ub == "%":
+        if ub == "%" and da is None:
+            return _close(va, vb)  # верно «25 %»: 0,25 — то же число, а «25» без знака процента — нет
+        return _close(va, vb) or _close(ra, rb)  # у ученика «25 %», в ключе «25» или «0,25»
+    if da is not None:
+        return _close(ra, rb)  # в ключе единица не указана: ученик дописал её («6 м/с» при ключе «6»)
+    return False  # ученик не указал обязательную единицу («7» при ключе «7 м/с»)
 
 
 def unit_mismatch(student: str, correct: str) -> bool:

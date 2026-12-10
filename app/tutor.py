@@ -163,10 +163,14 @@ def _clean(text: str, code: bool = False) -> str:
     text = str(text).replace("\n", " ")
     if not code:
         text = text.replace("_", "")
-    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)          # **жирный**
-    text = re.sub(r"(?<![\w*])__(.+?)__(?![\w*])", r"\1", text)
+    # **жирный**, но не степень: n**2 + m**2 (перед «**» буква/цифра, после — пробел)
+    text = re.sub(r"(?<![\w*])\*\*(?=\S)(.+?)(?<=\S)\*\*(?![\w*])", r"\1", text)
+    if not code:  # в коде __init__ и __name__ — имена, а не разметка
+        text = re.sub(r"(?<![\w*])__(?=\S)(.+?)(?<=\S)__(?![\w*])", r"\1", text)
     text = re.sub(r"`+([^`]*)`+", r"\1", text)              # `код`
     text = re.sub(r"^\s*#{1,6}\s+", "", text)              # заголовок в начале
+    if code:  # пробелы внутри строковых литералов ('a  b') значимы
+        return text.strip()
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -254,7 +258,14 @@ class HFBackend:
 
 
 class BackendUnavailable(RuntimeError):
-    """llama-server не отвечает (нет соединения): сервис сообщает об ошибке, а не отвечает шаблоном."""
+    """Модель не дала ответа: нет соединения, ошибка HTTP llama-server или неожиданный ответ API.
+
+    Сервис сообщает об ошибке (HTTP 503), а не подставляет шаблонный «диагноз» (AT-07).
+    """
+
+
+class BackendTimeout(BackendUnavailable):
+    """llama-server не ответил за LLAMA_TIMEOUT секунд: HTTP 504 до лимита 30 с из ТЗ."""
 
 
 class LlamaCppBackend:
@@ -286,12 +297,23 @@ class LlamaCppBackend:
             try:
                 resp = self.session.post(self.url, timeout=self.timeout, json=payload)
                 break
+            except self.requests.Timeout as exc:  # повтор вышел бы за 30 с
+                raise BackendTimeout(f"нет ответа за {self.timeout:g} с") from exc
             except self.requests.ConnectionError as exc:
                 if attempt == 1:
                     raise BackendUnavailable(str(exc)) from exc
                 time.sleep(0.5)
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]
+            except self.requests.RequestException as exc:
+                raise BackendUnavailable(f"{type(exc).__name__}: {exc}") from exc
+        if resp.status_code != 200:
+            raise BackendUnavailable(f"llama-server вернул HTTP {resp.status_code}")
+        try:
+            content = resp.json()["choices"][0]["message"]["content"]
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            raise BackendUnavailable(f"неожиданный ответ llama-server: {type(exc).__name__}") from exc
+        if not isinstance(content, str):
+            raise BackendUnavailable("неожиданный ответ llama-server: content не строка")
+        return content
 
 
 BACKENDS = {"rule": RuleBackend, "hf": HFBackend, "llamacpp": LlamaCppBackend}
@@ -311,18 +333,19 @@ class Tutor:
     def answer(self, row: dict) -> tuple[TutorAnswer | None, str]:
         """Возвращает (разобранный ответ или None, сырой текст модели).
 
-        Формат сломан или модель недоступна → безопасный ответ на языке записи
-        (лучше общий ответ, чем пустой JSON, который гарантированно даёт 0).
+        Модель ответила, но JSON сломан → безопасный ответ на языке записи с верным вердиктом.
+        Модель недоступна (нет соединения, ошибка HTTP, таймаут) → BackendUnavailable: сервис отвечает
+        503/504, а не шаблоном, который выдавал бы себя за ответ модели.
         """
         # очень длинный ввод не должен переполнить контекст llama-server
         row = {**row, **{k: str(row.get(k, ""))[:MAX_FIELD.get(k, 200)] for k in MAX_FIELD}}
         try:
             raw = self.backend.generate(row, self.fewshot)
         except BackendUnavailable:
-            raise  # модель недоступна: HTTP 503, а не шаблонный «диагноз»
-        except Exception as exc:  # noqa: BLE001 — таймаут/ошибка генерации одного запроса
-            print(f"tutor: ошибка генерации ({type(exc).__name__}: {exc}); безопасный ответ", file=sys.stderr)
-            raw = f"ERROR: {exc}"
+            raise  # модель недоступна: HTTP 503/504, а не шаблонный «диагноз»
+        except Exception as exc:  # noqa: BLE001 — сбой локального бэкенда (rule/hf) на одном запросе
+            print(f"tutor: ошибка генерации ({type(exc).__name__}: {exc})", file=sys.stderr)
+            raise BackendUnavailable(f"{type(exc).__name__}: {exc}") from exc
         parsed = parse_answer(raw)
         if parsed is None:
             parsed = TutorAnswer("", [], "")

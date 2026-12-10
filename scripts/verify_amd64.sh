@@ -52,10 +52,11 @@ t0=$(date +%s.%N)
 docker run -d --rm --name tutor-amd64-eval --network=tutor-evalnet \
   --cpuset-cpus=0-3 --cpus=4 --memory=8g --memory-swap=8g \
   --read-only --tmpfs /tmp:size=512m "$IMAGE" >/dev/null
+# срок по часам от запуска контейнера, а не по числу попыток; каждый curl ограничен 2 с
 ready=0
-for _ in $(seq 1 120); do
-  if docker run --rm --network=tutor-evalnet --entrypoint curl "$IMAGE" -sf http://tutor-amd64-eval:8000/health \
-      >/dev/null 2>&1; then ready=1; break; fi
+while [ "$(echo "$(date +%s.%N) - $t0 < 60" | bc)" = 1 ]; do
+  if docker run --rm --network=tutor-evalnet --entrypoint curl "$IMAGE" -sf --max-time 2 \
+      http://tutor-amd64-eval:8000/health >/dev/null 2>&1; then ready=1; break; fi
   sleep 0.5
 done
 [ "$ready" = 1 ] || { docker logs tutor-amd64-eval >> "$LOG" 2>&1; fail "сервис не готов за 60 с"; }
