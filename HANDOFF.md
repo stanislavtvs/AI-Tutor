@@ -53,3 +53,11 @@ docker build --build-arg BASE_IMAGE=ai-hackathon-base:arm64-local -t ai-tutor:de
   10.12 18:00 UTC+5) → ждёт → `models/model.gguf` → Docker (arm64-аналог базы) в лимитах → официальный бенч на полном
   `check.csv` → `BENCH_REPORT.md` → коммит + push. Если финал упал/не успел — в образ идёт лучшая модель экспериментов.
 * НЕ делает: релиз, отправку формы, изменение доступа к Kaggle-ноутбуку.
+
+## Состояние на 10.12 06:50
+
+Все этапы выполнены (см. PROGRESS.md). Финальная модель — `runs/ai-tutor-final/model.gguf` = `models/model.gguf`
+(Q6_K, sha256 d7e6c1c8…). Q8_0 того же прогона: `runs/ai-tutor-final/runs/final/gguf/model-q8_0.gguf`
+(на check chrF выше на 1–2 пункта, на amd64 медленнее на 9%) — запасной вариант, если владелец предпочтёт качество.
+Образ `ai-tutor:final-arm64` собран локально. Оставшиеся действия — только владельца: доступ к Kaggle-ноутбуку,
+релиз (RELEASE_NOTES.md), форма.
