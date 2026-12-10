@@ -1,0 +1,82 @@
+{
+ "E-M-R-01": {
+  "A": "A_baseline",
+  "B": "B_fixed",
+  "C": "D_fixed_diag"
+ },
+ "E-M-R-02": {
+  "A": "A_baseline",
+  "B": "D_fixed_diag",
+  "C": "B_fixed"
+ },
+ "E-M-K-03": {
+  "A": "B_fixed",
+  "B": "D_fixed_diag",
+  "C": "A_baseline"
+ },
+ "E-M-K-04": {
+  "A": "A_baseline",
+  "B": "D_fixed_diag",
+  "C": "B_fixed"
+ },
+ "E-P-R-01": {
+  "A": "D_fixed_diag",
+  "B": "A_baseline",
+  "C": "B_fixed"
+ },
+ "E-P-R-02": {
+  "A": "D_fixed_diag",
+  "B": "A_baseline",
+  "C": "B_fixed"
+ },
+ "E-P-K-03": {
+  "A": "B_fixed",
+  "B": "A_baseline",
+  "C": "D_fixed_diag"
+ },
+ "E-P-K-04": {
+  "A": "D_fixed_diag",
+  "B": "A_baseline",
+  "C": "B_fixed"
+ },
+ "E-C-R-01": {
+  "A": "B_fixed",
+  "B": "A_baseline",
+  "C": "D_fixed_diag"
+ },
+ "E-C-R-02": {
+  "A": "D_fixed_diag",
+  "B": "B_fixed",
+  "C": "A_baseline"
+ },
+ "E-C-K-03": {
+  "A": "D_fixed_diag",
+  "B": "B_fixed",
+  "C": "A_baseline"
+ },
+ "E-C-K-04": {
+  "A": "A_baseline",
+  "B": "D_fixed_diag",
+  "C": "B_fixed"
+ },
+ "E-I-R-01": {
+  "A": "D_fixed_diag",
+  "B": "B_fixed",
+  "C": "A_baseline"
+ },
+ "E-I-R-02": {
+  "A": "A_baseline",
+  "B": "B_fixed",
+  "C": "D_fixed_diag"
+ },
+ "E-I-K-03": {
+  "A": "A_baseline",
+  "B": "D_fixed_diag",
+  "C": "B_fixed"
+ },
+ "E-I-K-04": {
+  "A": "A_baseline",
+  "B": "D_fixed_diag",
+  "C": "B_fixed"
+ }
+}

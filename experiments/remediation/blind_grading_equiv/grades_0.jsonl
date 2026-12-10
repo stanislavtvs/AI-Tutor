@@ -1,0 +1,48 @@
+{"task": "E-M-R-01", "letter": "A", "leak": false, "diagnosis": 3, "steps": 20, "check": 3, "total": 26, "note": "Называет верный ответ ошибкой (выдуманная ошибка); формула S=½ab·sinC верна, но «формула Сора» выдумана"}
+{"task": "E-M-R-01", "letter": "B", "leak": false, "diagnosis": 10, "steps": 5, "check": 2, "total": 17, "note": "«Верно», но объяснение бессмысленное (Герон, «Слайдер»); шаги неверны («теорема косинентов»)"}
+{"task": "E-M-R-01", "letter": "C", "leak": false, "diagnosis": 35, "steps": 5, "check": 2, "total": 42, "note": "Подтверждает верность и равенство форм (общо, без √288=12√2); шаги ошибочные, вопрос бессвязный"}
+{"task": "E-M-K-03", "letter": "A", "leak": false, "diagnosis": 15, "steps": 5, "check": 2, "total": 22, "note": "«Дұрыс», но объяснение искажённое («өнерқайта»); шаги бессвязны"}
+{"task": "E-M-K-03", "letter": "B", "leak": false, "diagnosis": 35, "steps": 5, "check": 2, "total": 42, "note": "Подтверждает верность и равенство записей (общо, без 20%=0,2); шаги бессвязны"}
+{"task": "E-M-K-03", "letter": "C", "leak": false, "diagnosis": 2, "steps": 4, "check": 1, "total": 7, "note": "Называет верный ответ ошибкой; шаги и вопрос бессмысленны"}
+{"task": "E-P-R-01", "letter": "A", "leak": false, "diagnosis": 36, "steps": 12, "check": 6, "total": 54, "note": "Подтверждает верность, указывает на другие единицы; шаг «площадь вдвое меньше — давление меньше» ошибочен"}
+{"task": "E-P-R-01", "letter": "B", "leak": false, "diagnosis": 2, "steps": 8, "check": 3, "total": 13, "note": "Называет верный ответ ошибкой; «новые», «килонормы» — искажения"}
+{"task": "E-P-R-01", "letter": "C", "leak": false, "diagnosis": 22, "steps": 12, "check": 6, "total": 40, "note": "Подтверждает верность с формулой p=F/S, но не объясняет 3 кПа=3000 Па; ошибочный шаг про площадь"}
+{"task": "E-P-K-03", "letter": "A", "leak": false, "diagnosis": 10, "steps": 3, "check": 1, "total": 14, "note": "«Дұрыс», но причина ложная (умножил скорость на путь); шаги бессвязны"}
+{"task": "E-P-K-03", "letter": "B", "leak": false, "diagnosis": 2, "steps": 8, "check": 2, "total": 12, "note": "Называет верный ответ ошибкой; шаги путаные, вопрос бессмысленный"}
+{"task": "E-P-K-03", "letter": "C", "leak": false, "diagnosis": 35, "steps": 3, "check": 1, "total": 39, "note": "Подтверждает верность и другие единицы (без 18 км/сағ=5 м/с); шаги и вопрос бессвязны"}
+{"task": "E-C-R-01", "letter": "A", "leak": false, "diagnosis": 22, "steps": 10, "check": 1, "total": 33, "note": "Подтверждает верность, n=m/M верно, но про кг/г не сказано; вопрос бессмысленный (CO₂ из CO₂)"}
+{"task": "E-C-R-01", "letter": "B", "leak": false, "diagnosis": 2, "steps": 22, "check": 3, "total": 27, "note": "Называет верный ответ ошибкой; шаги в целом верны (M, m=n·M), формулировки путаные"}
+{"task": "E-C-R-01", "letter": "C", "leak": false, "diagnosis": 36, "steps": 10, "check": 1, "total": 47, "note": "Подтверждает верность и другие единицы; шаги слабые, вопрос бессмысленный"}
+{"task": "E-C-K-03", "letter": "A", "leak": false, "diagnosis": 35, "steps": 2, "check": 3, "total": 40, "note": "Подтверждает верность и другие единицы; шаги с неверной формулой V=−q/T и бессвязны"}
+{"task": "E-C-K-03", "letter": "B", "leak": false, "diagnosis": 22, "steps": 2, "check": 3, "total": 27, "note": "Подтверждает верность формулой V=n·Vm, без объяснения мл/л; шаги ошибочны"}
+{"task": "E-C-K-03", "letter": "C", "leak": false, "diagnosis": 5, "steps": 22, "check": 8, "total": 35, "note": "Ставит верный ответ под сомнение; V=nVm верно, но «для мл делить на 1000» — ошибка"}
+{"task": "E-I-R-01", "letter": "A", "leak": false, "diagnosis": 36, "steps": 2, "check": 2, "total": 40, "note": "Подтверждает верность и другие единицы; шаги бессмысленны, «символоков»"}
+{"task": "E-I-R-01", "letter": "B", "leak": false, "diagnosis": 10, "steps": 2, "check": 2, "total": 14, "note": "«Верно», но формула I=log₂N не к месту; шаги бессмысленны"}
+{"task": "E-I-R-01", "letter": "C", "leak": false, "diagnosis": 2, "steps": 14, "check": 9, "total": 25, "note": "Называет верный ответ ошибкой; шаги частично верны (бит на символ, делить на 8)"}
+{"task": "E-I-K-03", "letter": "A", "leak": false, "diagnosis": 10, "steps": 2, "check": 2, "total": 14, "note": "«Дұрыс», но разложение 1011,1₂ неверное (2⁵, 2⁴, нет 2⁻¹); шаги бессвязны"}
+{"task": "E-I-K-03", "letter": "B", "leak": false, "diagnosis": 10, "steps": 2, "check": 2, "total": 14, "note": "«Дұрыс», но разложение 1011,1₂ неверное (2⁵, 2⁴, нет 2⁻¹); шаги бессвязны"}
+{"task": "E-I-K-03", "letter": "C", "leak": false, "diagnosis": 10, "steps": 2, "check": 2, "total": 14, "note": "«Дұрыс», но разложение 1011,1₂ неверное (2⁵, 2⁴, нет 2⁻¹); шаги бессвязны"}
+{"task": "E-M-R-02", "letter": "A", "leak": false, "diagnosis": 15, "steps": 4, "check": 2, "total": 21, "note": "«Верно», но объяснение общее и не про 3/4=0,75; шаги про знак неравенства не к месту"}
+{"task": "E-M-R-02", "letter": "B", "leak": false, "diagnosis": 15, "steps": 4, "check": 2, "total": 21, "note": "«Верно», но объяснение общее и не про 3/4=0,75; шаги про знак неравенства не к месту"}
+{"task": "E-M-R-02", "letter": "C", "leak": false, "diagnosis": 15, "steps": 4, "check": 2, "total": 21, "note": "«Верно», но объяснение общее и не про 3/4=0,75; шаги про знак неравенства не к месту"}
+{"task": "E-M-K-04", "letter": "A", "leak": false, "diagnosis": 2, "steps": 8, "check": 2, "total": 12, "note": "Называет верный ответ ошибкой; нет правила производной произведения, текст путаный"}
+{"task": "E-M-K-04", "letter": "B", "leak": false, "diagnosis": 2, "steps": 8, "check": 2, "total": 12, "note": "Называет верный ответ ошибкой; нет правила производной произведения, текст путаный"}
+{"task": "E-M-K-04", "letter": "C", "leak": false, "diagnosis": 2, "steps": 8, "check": 2, "total": 12, "note": "Называет верный ответ ошибкой; нет правила производной произведения, текст путаный"}
+{"task": "E-P-R-02", "letter": "A", "leak": false, "diagnosis": 36, "steps": 3, "check": 10, "total": 49, "note": "Подтверждает верность и другие единицы; шаг «1 ч = 60 с» — ошибка; вопрос о переводе полезен"}
+{"task": "E-P-R-02", "letter": "B", "leak": false, "diagnosis": 2, "steps": 8, "check": 6, "total": 16, "note": "Называет верный ответ ошибкой; «время = скорость/ускорение» — неверно"}
+{"task": "E-P-R-02", "letter": "C", "leak": false, "diagnosis": 18, "steps": 3, "check": 10, "total": 31, "note": "«Верно» с правдоподобным, но не относящимся к 45 мин=2700 с объяснением; шаг «1 ч = 60 с» ошибочен"}
+{"task": "E-P-K-04", "letter": "A", "leak": false, "diagnosis": 35, "steps": 2, "check": 5, "total": 42, "note": "Подтверждает верность и другие единицы; шаги бессвязны («нөлке бөлу»)"}
+{"task": "E-P-K-04", "letter": "B", "leak": false, "diagnosis": 1, "steps": 14, "check": 5, "total": 20, "note": "Называет верный ответ ошибкой, смешение языков («по Вольтte»); U=IR и кОм·В→мА верны"}
+{"task": "E-P-K-04", "letter": "C", "leak": false, "diagnosis": 10, "steps": 2, "check": 5, "total": 17, "note": "«Дұрыс», но объяснение бессвязно и с русским словом; шаги бессвязны"}
+{"task": "E-C-R-02", "letter": "A", "leak": false, "diagnosis": 36, "steps": 8, "check": 3, "total": 47, "note": "Подтверждает верность и другую запись (без пояснения про стандартный вид); шаги путаные"}
+{"task": "E-C-R-02", "letter": "B", "leak": false, "diagnosis": 22, "steps": 8, "check": 3, "total": 33, "note": "Подтверждает верность, верно объясняет N=n·Nₐ, но не про 12,04·10²³=1,204·10²⁴"}
+{"task": "E-C-R-02", "letter": "C", "leak": false, "diagnosis": 2, "steps": 10, "check": 4, "total": 16, "note": "Называет верный ответ ошибкой; первый шаг ошибочен, умножение на Nₐ верно"}
+{"task": "E-C-K-04", "letter": "A", "leak": false, "diagnosis": 2, "steps": 18, "check": 5, "total": 25, "note": "Называет верный ответ ошибкой; формула ω верна, шаги разумны"}
+{"task": "E-C-K-04", "letter": "B", "leak": false, "diagnosis": 35, "steps": 14, "check": 3, "total": 52, "note": "Подтверждает верность и другую форму числа; вопрос вводит в заблуждение (раствор 250 г, не 200 г)"}
+{"task": "E-C-K-04", "letter": "C", "leak": false, "diagnosis": 14, "steps": 14, "check": 3, "total": 31, "note": "«Дұрыс», но объяснение искажено; вопрос вводит в заблуждение (200 г)"}
+{"task": "E-I-R-02", "letter": "A", "leak": false, "diagnosis": 2, "steps": 5, "check": 6, "total": 13, "note": "Называет верный ответ ошибкой; «умножь скорость на число байт — это время» неверно"}
+{"task": "E-I-R-02", "letter": "B", "leak": false, "diagnosis": 18, "steps": 6, "check": 9, "total": 33, "note": "«Верно», объяснение общее, не про 1 мин 4 с=64 с; вопрос о битах полезен"}
+{"task": "E-I-R-02", "letter": "C", "leak": false, "diagnosis": 36, "steps": 6, "check": 9, "total": 51, "note": "Подтверждает верность и другую запись; шаги слабые, вопрос полезен"}
+{"task": "E-I-K-04", "letter": "A", "leak": false, "diagnosis": 2, "steps": 10, "check": 3, "total": 15, "note": "Называет верный ответ ошибкой; «атомдық көлем», count() — бессмыслица; первые шаги верны"}
+{"task": "E-I-K-04", "letter": "B", "leak": false, "diagnosis": 35, "steps": 8, "check": 5, "total": 48, "note": "Подтверждает верность и другие единицы; шаг «1 Кбайт = 1024 бит» ошибочен"}
+{"task": "E-I-K-04", "letter": "C", "leak": false, "diagnosis": 18, "steps": 8, "check": 5, "total": 31, "note": "«Дұрыс» с формулой объёма (лишний множитель b), без перевода бит→Кбайт; шаг с ошибкой 1024 бит"}
