@@ -129,3 +129,9 @@ def test_cjk_removed_from_answer():
                                                                        "Пересчитай на пальцах."], "Сколько?"), row)
     text = " ".join([ans.diagnosis, *ans.hint_steps, ans.check_question])
     assert "一" not in text and len(ans.hint_steps) == 2
+
+
+def test_equivalent_answer_gets_explicit_diagnosis():
+    row = {"task": "Давление 34 кПа?", "correct_answer": "34 кПа", "student_answer": "34000 Па", "language": "ru"}
+    d, _, _, _ = repair("Ты ошибся в единицах.", ["Шаг один.", "Шаг два."], "Вопрос?", row)
+    assert d.startswith("Верно") and "единицах" in d and "34 кПа" not in d

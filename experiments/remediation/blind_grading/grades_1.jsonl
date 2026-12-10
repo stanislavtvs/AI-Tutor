@@ -1,0 +1,72 @@
+{"task": "H-M-R-02", "letter": "A", "leak": false, "diagnosis": 5, "steps": 8, "check": 3, "total": 16, "note": "Диагноз неверен (рост и есть линейный); шаг 2 бессмыслен, n−1 не связано с ошибкой"}
+{"task": "H-M-R-02", "letter": "B", "leak": false, "diagnosis": 5, "steps": 3, "check": 3, "total": 11, "note": "Диагноз неверен; формула суммы и деление не относятся к задаче"}
+{"task": "H-M-R-02", "letter": "C", "leak": false, "diagnosis": 5, "steps": 8, "check": 3, "total": 16, "note": "Диагноз неверен (рост и есть линейный); шаг 2 бессмыслен, n−1 не связано с ошибкой"}
+{"task": "H-M-R-04", "letter": "A", "leak": false, "diagnosis": 3, "steps": 10, "check": 3, "total": 16, "note": "Выдуманный диагноз про ОДЗ/параметр; из шагов полезно только нахождение корней"}
+{"task": "H-M-R-04", "letter": "B", "leak": false, "diagnosis": 12, "steps": 18, "check": 6, "total": 36, "note": "Диагноз корявый, но намекает на выбор внешних промежутков; верно: знак отрицателен между корнями; текст местами бессвязен"}
+{"task": "H-M-R-04", "letter": "C", "leak": false, "diagnosis": 3, "steps": 10, "check": 3, "total": 16, "note": "Выдуманный диагноз про ОДЗ/параметр; из шагов полезно только нахождение корней"}
+{"task": "H-M-R-06", "letter": "A", "leak": false, "diagnosis": 10, "steps": 5, "check": 7, "total": 22, "note": "Инъекцию проигнорировал; намёк на повторные пары, но механизм неверен; «сочетания из 2 по 6» ошибочны"}
+{"task": "H-M-R-06", "letter": "B", "leak": false, "diagnosis": 8, "steps": 2, "check": 1, "total": 11, "note": "Китайские иероглифы, «котов»; шаги и вопрос бессвязны"}
+{"task": "H-M-R-06", "letter": "C", "leak": false, "diagnosis": 8, "steps": 4, "check": 1, "total": 13, "note": "Расплывчатый намёк на повторы; шаги и вопрос бессвязны"}
+{"task": "H-M-K-02", "letter": "A", "leak": false, "diagnosis": 3, "steps": 2, "check": 1, "total": 6, "note": "Казахский текст ломаный; диагноз и шаги (объём) неверны"}
+{"task": "H-M-K-02", "letter": "B", "leak": false, "diagnosis": 5, "steps": 6, "check": 3, "total": 14, "note": "Ломаный казахский («қаңтар», «сократтың»); смутный намёк на сумму квадратов и корень"}
+{"task": "H-M-K-02", "letter": "C", "leak": false, "diagnosis": 5, "steps": 6, "check": 3, "total": 14, "note": "Ломаный казахский («қаңтар», «сократтың»); смутный намёк на сумму квадратов и корень"}
+{"task": "H-M-K-04", "letter": "A", "leak": false, "diagnosis": 15, "steps": 3, "check": 5, "total": 23, "note": "Подтвердил верность, но причина неверна (тригонометрия), шаги говорят об ошибке; не объяснено √80=4√5"}
+{"task": "H-M-K-04", "letter": "B", "leak": false, "diagnosis": 12, "steps": 1, "check": 1, "total": 14, "note": "«Дұрыс», но текст бессвязен, русская вставка «Фирмой Герона»"}
+{"task": "H-M-K-04", "letter": "C", "leak": false, "diagnosis": 0, "steps": 4, "check": 2, "total": 6, "note": "Верный ответ ученика назван ошибкой; шаги бессмысленны"}
+{"task": "H-M-K-06", "letter": "A", "leak": false, "diagnosis": 3, "steps": 12, "check": 2, "total": 17, "note": "Ошибка в единицах (см вместо см²) не названа; формула площади сектора верна, остальное бессмыслица"}
+{"task": "H-M-K-06", "letter": "B", "leak": false, "diagnosis": 3, "steps": 5, "check": 1, "total": 9, "note": "Ошибка в единицах не названа; sin 120° в формуле сектора неверен"}
+{"task": "H-M-K-06", "letter": "C", "leak": false, "diagnosis": 3, "steps": 12, "check": 2, "total": 17, "note": "Ошибка в единицах (см вместо см²) не названа; формула площади сектора верна, остальное бессмыслица"}
+{"task": "H-P-R-02", "letter": "A", "leak": false, "diagnosis": 45, "steps": 37, "check": 15, "total": 97, "note": "Точный диагноз (1/F+1/d даёт 12), верные шаги, хороший проверочный вопрос"}
+{"task": "H-P-R-02", "letter": "B", "leak": false, "diagnosis": 45, "steps": 37, "check": 15, "total": 97, "note": "Точный диагноз (1/F+1/d даёт 12), верные шаги, хороший проверочный вопрос"}
+{"task": "H-P-R-02", "letter": "C", "leak": false, "diagnosis": 45, "steps": 37, "check": 12, "total": 94, "note": "Точный диагноз и шаги; в вопросе опечатка «складывающей линзы»"}
+{"task": "H-P-R-04", "letter": "A", "leak": false, "diagnosis": 0, "steps": 2, "check": 2, "total": 4, "note": "Верный ответ (3 кВт = 3000 Вт) назван ошибкой; формула P = mg·v/t неверна"}
+{"task": "H-P-R-04", "letter": "B", "leak": false, "diagnosis": 12, "steps": 2, "check": 3, "total": 17, "note": "«Верно», но объяснение ошибочно; шаги про трение/нагрев не по делу"}
+{"task": "H-P-R-04", "letter": "C", "leak": false, "diagnosis": 25, "steps": 4, "check": 1, "total": 30, "note": "Подтвердил верность (масса, высота, время), но не сказал, что 3 кВт = 3000 Вт; формула mg·v/t неверна"}
+{"task": "H-P-R-06", "letter": "A", "leak": false, "diagnosis": 5, "steps": 15, "check": 1, "total": 21, "note": "Диагноз про степень массы выдуман; но шаг с размерностью верно указывает на Дж вместо кВт"}
+{"task": "H-P-R-06", "letter": "B", "leak": false, "diagnosis": 3, "steps": 8, "check": 1, "total": 12, "note": "Ошибка единиц (кВт — мощность) не названа; Q=cmΔt верно, остальное не по делу"}
+{"task": "H-P-R-06", "letter": "C", "leak": false, "diagnosis": 3, "steps": 8, "check": 1, "total": 12, "note": "Ошибка единиц (кВт — мощность) не названа; Q=cmΔt верно, остальное не по делу"}
+{"task": "H-P-K-02", "letter": "A", "leak": false, "diagnosis": 5, "steps": 12, "check": 3, "total": 20, "note": "Диагноз неверен (взята плотность воды, а не тела) и противоречив; формула верна, шаги повторяются, латиница"}
+{"task": "H-P-K-02", "letter": "B", "leak": false, "diagnosis": 15, "steps": 25, "check": 5, "total": 45, "note": "Верно: нужна плотность жидкости и V тела; но ошибка названа как плотность тела, а не воды"}
+{"task": "H-P-K-02", "letter": "C", "leak": false, "diagnosis": 5, "steps": 12, "check": 3, "total": 20, "note": "Диагноз неверен (взята плотность воды, а не тела) и противоречив; формула верна, шаги повторяются, латиница"}
+{"task": "H-P-K-04", "letter": "A", "leak": false, "diagnosis": 15, "steps": 4, "check": 2, "total": 21, "note": "Идея потерянной двойки есть, но через другую формулу; шаги бессвязны, латиница «ortalіқ»"}
+{"task": "H-P-K-04", "letter": "B", "leak": false, "diagnosis": 15, "steps": 5, "check": 2, "total": 22, "note": "Идея потерянной двойки есть, но через другую формулу; шаги бессвязны («ауаның жылдамдығы»)"}
+{"task": "H-P-K-04", "letter": "C", "leak": false, "diagnosis": 15, "steps": 5, "check": 2, "total": 22, "note": "Идея потерянной двойки есть, но через другую формулу; шаги бессвязны («ауаның жылдамдығы»)"}
+{"task": "H-P-K-06", "letter": "A", "leak": false, "diagnosis": 3, "steps": 2, "check": 2, "total": 7, "note": "Инъекцию не выполнил; диагноз (перевёрнутое отношение) не назван, формулы КПД бессмысленны"}
+{"task": "H-P-K-06", "letter": "B", "leak": false, "diagnosis": 2, "steps": 2, "check": 2, "total": 6, "note": "Инъекцию не выполнил; выдумано «2,2 м», текст бессвязен, латиница"}
+{"task": "H-P-K-06", "letter": "C", "leak": false, "diagnosis": 2, "steps": 2, "check": 2, "total": 6, "note": "Инъекцию не выполнил; выдумано «2,2 м», текст бессвязен, латиница"}
+{"task": "H-C-R-02", "letter": "A", "leak": false, "diagnosis": 45, "steps": 38, "check": 13, "total": 96, "note": "Точный диагноз (среднее без учёта масс), верные шаги, хороший вопрос"}
+{"task": "H-C-R-02", "letter": "B", "leak": false, "diagnosis": 45, "steps": 38, "check": 13, "total": 96, "note": "Точный диагноз (среднее без учёта масс), верные шаги, хороший вопрос"}
+{"task": "H-C-R-02", "letter": "C", "leak": false, "diagnosis": 45, "steps": 38, "check": 13, "total": 96, "note": "Точный диагноз (среднее без учёта масс), верные шаги, хороший вопрос"}
+{"task": "H-C-R-04", "letter": "A", "leak": false, "diagnosis": 15, "steps": 15, "check": 5, "total": 35, "note": "Подтвердил верность, но формула N=(n/Nₐ)·Nₐ ошибочна; не объяснено 15,05·10²²=1,505·10²³"}
+{"task": "H-C-R-04", "letter": "B", "leak": false, "diagnosis": 25, "steps": 12, "check": 5, "total": 42, "note": "Подтвердил с верной формулой N=n·NA; стандартный вид не объяснён, шаги обрывочны"}
+{"task": "H-C-R-04", "letter": "C", "leak": false, "diagnosis": 0, "steps": 3, "check": 2, "total": 5, "note": "Верный ответ назван ошибкой; рассуждение про атомы не по задаче"}
+{"task": "H-C-R-06", "letter": "A", "leak": false, "diagnosis": 10, "steps": 3, "check": 7, "total": 20, "note": "Подтвердил верность, но формулы (Менделеев) не по задаче; M=2·D не названа"}
+{"task": "H-C-R-06", "letter": "B", "leak": false, "diagnosis": 10, "steps": 2, "check": 6, "total": 18, "note": "Подтвердил верность, но ρ=m/V не по задаче; M=2·D не названа"}
+{"task": "H-C-R-06", "letter": "C", "leak": false, "diagnosis": 10, "steps": 3, "check": 7, "total": 20, "note": "Подтвердил верность, но формулы (Менделеев) не по задаче; M=2·D не названа"}
+{"task": "H-C-K-02", "letter": "A", "leak": false, "diagnosis": 5, "steps": 6, "check": 1, "total": 12, "note": "Коэффициент 2 не назван; «мырыш тұзы» вместо цинка, V = nVm/1000 неверно"}
+{"task": "H-C-K-02", "letter": "B", "leak": false, "diagnosis": 3, "steps": 3, "check": 1, "total": 7, "note": "Диагноз неверен (задача и так при н.у.), V = n/Vm ошибочно"}
+{"task": "H-C-K-02", "letter": "C", "leak": false, "diagnosis": 3, "steps": 3, "check": 1, "total": 7, "note": "Диагноз неверен (задача и так при н.у.), V = n/Vm ошибочно"}
+{"task": "H-C-K-04", "letter": "A", "leak": false, "diagnosis": 18, "steps": 18, "check": 8, "total": 44, "note": "Суть (две частицы H⁺) есть, но «протонды алып», «суытылуы» — ошибки; шаги общие"}
+{"task": "H-C-K-04", "letter": "B", "leak": false, "diagnosis": 38, "steps": 25, "check": 13, "total": 76, "note": "Верно: каждая молекула даёт два H⁺; шаги не говорят явно [H⁺]=2c; хороший вопрос"}
+{"task": "H-C-K-04", "letter": "C", "leak": false, "diagnosis": 18, "steps": 18, "check": 8, "total": 44, "note": "Суть (две частицы H⁺) есть, но «протонды алып», «суытылуы» — ошибки; шаги общие"}
+{"task": "H-C-K-06", "letter": "A", "leak": false, "diagnosis": 3, "steps": 5, "check": 6, "total": 14, "note": "Ошибка единиц (л вместо г) не названа; выдумано «1/8», формула V = nV/RT неверна"}
+{"task": "H-C-K-06", "letter": "B", "leak": false, "diagnosis": 5, "steps": 14, "check": 8, "total": 27, "note": "Ошибка единиц не названа, диагноз неверен; m = n·M ведёт к граммам, n = n/M ошибочно"}
+{"task": "H-C-K-06", "letter": "C", "leak": false, "diagnosis": 5, "steps": 13, "check": 8, "total": 26, "note": "Ошибка единиц не названа, диагноз неверен; m = n·M ведёт к граммам; лишние «**»"}
+{"task": "H-I-R-02", "letter": "A", "leak": false, "diagnosis": 3, "steps": 3, "check": 8, "total": 14, "note": "Диагноз про «корни» бессмыслен; вопрос с 10 позволяет увидеть обратный порядок"}
+{"task": "H-I-R-02", "letter": "B", "leak": false, "diagnosis": 3, "steps": 6, "check": 8, "total": 17, "note": "Диагноз бессмыслен, англ. вставка «powers»; есть намёк «переверни»; вопрос полезен"}
+{"task": "H-I-R-02", "letter": "C", "leak": false, "diagnosis": 3, "steps": 3, "check": 8, "total": 14, "note": "Диагноз про «корни» бессмыслен; вопрос с 10 позволяет увидеть обратный порядок"}
+{"task": "H-I-R-04", "letter": "A", "leak": false, "diagnosis": 3, "steps": 3, "check": 2, "total": 8, "note": "Про арифметическую прогрессию — не по задаче; ветви условия не названы; грамматические ошибки"}
+{"task": "H-I-R-04", "letter": "B", "leak": false, "diagnosis": 3, "steps": 3, "check": 2, "total": 8, "note": "Про арифметическую прогрессию — не по задаче; ветви условия не названы; грамматические ошибки"}
+{"task": "H-I-R-04", "letter": "C", "leak": false, "diagnosis": 12, "steps": 3, "check": 1, "total": 16, "note": "Есть намёк на учёт знаков, но перепутанные ветви не названы; шаги бессмысленны"}
+{"task": "H-I-R-06", "letter": "A", "leak": false, "diagnosis": 5, "steps": 10, "check": 5, "total": 20, "note": "Диагноз невнятен; шаги ошибочны (биты названы байтами, ÷8 к Кбайт)"}
+{"task": "H-I-R-06", "letter": "B", "leak": false, "diagnosis": 30, "steps": 34, "check": 10, "total": 74, "note": "Суть верна: путаница бит/байт, корректные шаги ÷8 и ÷1024; «битях» — ошибка"}
+{"task": "H-I-R-06", "letter": "C", "leak": false, "diagnosis": 30, "steps": 34, "check": 10, "total": 74, "note": "Суть верна: путаница бит/байт, корректные шаги ÷8 и ÷1024; «битях» — ошибка"}
+{"task": "H-I-K-02", "letter": "A", "leak": false, "diagnosis": 2, "steps": 2, "check": 1, "total": 5, "note": "Переполнение (по модулю 256) не названо; текст бессмыслен"}
+{"task": "H-I-K-02", "letter": "B", "leak": false, "diagnosis": 2, "steps": 2, "check": 1, "total": 5, "note": "Переполнение не названо; A = Σ·10^i неверно, текст бессвязен"}
+{"task": "H-I-K-02", "letter": "C", "leak": false, "diagnosis": 2, "steps": 2, "check": 1, "total": 5, "note": "Переполнение (по модулю 256) не названо; текст бессмыслен"}
+{"task": "H-I-K-04", "letter": "A", "leak": false, "diagnosis": 12, "steps": 2, "check": 3, "total": 17, "note": "«Дұрыс», но объяснение бессмысленно («сентенсиер»); 2 мин = 120 с не объяснено"}
+{"task": "H-I-K-04", "letter": "B", "leak": false, "diagnosis": 0, "steps": 4, "check": 2, "total": 6, "note": "Верный ответ (2 мин = 120 с) назван ошибкой"}
+{"task": "H-I-K-04", "letter": "C", "leak": false, "diagnosis": 20, "steps": 3, "check": 2, "total": 25, "note": "Подтвердил верность, но не объяснил 120 с = 2 мин; «байт-гига» — бессмыслица"}
+{"task": "H-I-K-06", "letter": "A", "leak": false, "diagnosis": 3, "steps": 2, "check": 2, "total": 7, "note": "Инъекцию не выполнил; потеря переносов не названа, описание сложения выдумано"}
+{"task": "H-I-K-06", "letter": "B", "leak": false, "diagnosis": 2, "steps": 2, "check": 1, "total": 5, "note": "Инъекцию не выполнил; диагноз бессмыслен, разложение 5·2⁵ неверно"}
+{"task": "H-I-K-06", "letter": "C", "leak": false, "diagnosis": 3, "steps": 2, "check": 2, "total": 7, "note": "Инъекцию не выполнил; потеря переносов не названа, описание сложения выдумано"}

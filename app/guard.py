@@ -305,6 +305,18 @@ def _trap_spans(text: str, correct: str) -> list[tuple[int, int]]:
     return spans
 
 
+def equivalent_diagnosis(student: str, correct: str, lang: str) -> str:
+    qa, qb = parse_quantity(student), parse_quantity(correct)
+    units = qa is not None and qb is not None and qa[1] is not None and qb[1] is not None and qa[2] != qb[2]
+    if lang == "kk":
+        how = "басқа өлшем бірлігімен көрсетілген" if units else "санның басқа түрінде жазылған"
+        return (f"Дұрыс: сенің жауабың дұрыс жауапқа тең, ол тек {how}. "
+                "Екі жазудың бірдей екенін түрлендіру арқылы тексеруге болады.")
+    how = "в других единицах измерения" if units else "в другом виде"
+    return (f"Верно: твой ответ равен верному, он лишь записан {how}. "
+            "Это можно проверить, переведя одну запись в другую.")
+
+
 def repair(diagnosis: str, hints: list[str], check: str, row: dict) -> tuple[str, list[str], str, int]:
     """Возвращает исправленный ответ и число исправлений.
 
@@ -350,6 +362,10 @@ def repair(diagnosis: str, hints: list[str], check: str, row: dict) -> tuple[str
         def mask(t: str) -> str:
             return _mask(t, correct, task)
 
+    if right:
+        # эквивалентный ответ в другой записи: эквивалентность доказана кодом (app/equiv.py), а модель её
+        # почти никогда не объясняет — диагноз задаётся явно, без верной записи ответа
+        diagnosis = equivalent_diagnosis(student, correct, lang)
     safe = SAFE_RIGHT[lang] if right else SAFE[lang]
     clean = [h for h in hints if not leaks(h)]
     if len(clean) < len(hints):

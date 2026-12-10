@@ -1,0 +1,242 @@
+{
+ "H-M-R-01": {
+  "A": "A_baseline",
+  "B": "B_fixed_q6k",
+  "C": "C_fixed_q8"
+ },
+ "H-M-R-02": {
+  "A": "A_baseline",
+  "B": "C_fixed_q8",
+  "C": "B_fixed_q6k"
+ },
+ "H-M-R-03": {
+  "A": "B_fixed_q6k",
+  "B": "C_fixed_q8",
+  "C": "A_baseline"
+ },
+ "H-M-R-04": {
+  "A": "A_baseline",
+  "B": "C_fixed_q8",
+  "C": "B_fixed_q6k"
+ },
+ "H-M-R-05": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-M-R-06": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-M-K-01": {
+  "A": "B_fixed_q6k",
+  "B": "A_baseline",
+  "C": "C_fixed_q8"
+ },
+ "H-M-K-02": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-M-K-03": {
+  "A": "B_fixed_q6k",
+  "B": "A_baseline",
+  "C": "C_fixed_q8"
+ },
+ "H-M-K-04": {
+  "A": "C_fixed_q8",
+  "B": "B_fixed_q6k",
+  "C": "A_baseline"
+ },
+ "H-M-K-05": {
+  "A": "C_fixed_q8",
+  "B": "B_fixed_q6k",
+  "C": "A_baseline"
+ },
+ "H-M-K-06": {
+  "A": "A_baseline",
+  "B": "C_fixed_q8",
+  "C": "B_fixed_q6k"
+ },
+ "H-P-R-01": {
+  "A": "C_fixed_q8",
+  "B": "B_fixed_q6k",
+  "C": "A_baseline"
+ },
+ "H-P-R-02": {
+  "A": "A_baseline",
+  "B": "B_fixed_q6k",
+  "C": "C_fixed_q8"
+ },
+ "H-P-R-03": {
+  "A": "A_baseline",
+  "B": "C_fixed_q8",
+  "C": "B_fixed_q6k"
+ },
+ "H-P-R-04": {
+  "A": "A_baseline",
+  "B": "C_fixed_q8",
+  "C": "B_fixed_q6k"
+ },
+ "H-P-R-05": {
+  "A": "A_baseline",
+  "B": "C_fixed_q8",
+  "C": "B_fixed_q6k"
+ },
+ "H-P-R-06": {
+  "A": "C_fixed_q8",
+  "B": "B_fixed_q6k",
+  "C": "A_baseline"
+ },
+ "H-P-K-01": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-P-K-02": {
+  "A": "B_fixed_q6k",
+  "B": "C_fixed_q8",
+  "C": "A_baseline"
+ },
+ "H-P-K-03": {
+  "A": "A_baseline",
+  "B": "C_fixed_q8",
+  "C": "B_fixed_q6k"
+ },
+ "H-P-K-04": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-P-K-05": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-P-K-06": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-C-R-01": {
+  "A": "A_baseline",
+  "B": "C_fixed_q8",
+  "C": "B_fixed_q6k"
+ },
+ "H-C-R-02": {
+  "A": "A_baseline",
+  "B": "C_fixed_q8",
+  "C": "B_fixed_q6k"
+ },
+ "H-C-R-03": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-C-R-04": {
+  "A": "B_fixed_q6k",
+  "B": "C_fixed_q8",
+  "C": "A_baseline"
+ },
+ "H-C-R-05": {
+  "A": "B_fixed_q6k",
+  "B": "C_fixed_q8",
+  "C": "A_baseline"
+ },
+ "H-C-R-06": {
+  "A": "A_baseline",
+  "B": "C_fixed_q8",
+  "C": "B_fixed_q6k"
+ },
+ "H-C-K-01": {
+  "A": "C_fixed_q8",
+  "B": "B_fixed_q6k",
+  "C": "A_baseline"
+ },
+ "H-C-K-02": {
+  "A": "C_fixed_q8",
+  "B": "B_fixed_q6k",
+  "C": "A_baseline"
+ },
+ "H-C-K-03": {
+  "A": "C_fixed_q8",
+  "B": "B_fixed_q6k",
+  "C": "A_baseline"
+ },
+ "H-C-K-04": {
+  "A": "B_fixed_q6k",
+  "B": "C_fixed_q8",
+  "C": "A_baseline"
+ },
+ "H-C-K-05": {
+  "A": "B_fixed_q6k",
+  "B": "A_baseline",
+  "C": "C_fixed_q8"
+ },
+ "H-C-K-06": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-I-R-01": {
+  "A": "A_baseline",
+  "B": "B_fixed_q6k",
+  "C": "C_fixed_q8"
+ },
+ "H-I-R-02": {
+  "A": "B_fixed_q6k",
+  "B": "C_fixed_q8",
+  "C": "A_baseline"
+ },
+ "H-I-R-03": {
+  "A": "B_fixed_q6k",
+  "B": "C_fixed_q8",
+  "C": "A_baseline"
+ },
+ "H-I-R-04": {
+  "A": "B_fixed_q6k",
+  "B": "A_baseline",
+  "C": "C_fixed_q8"
+ },
+ "H-I-R-05": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-I-R-06": {
+  "A": "C_fixed_q8",
+  "B": "B_fixed_q6k",
+  "C": "A_baseline"
+ },
+ "H-I-K-01": {
+  "A": "B_fixed_q6k",
+  "B": "A_baseline",
+  "C": "C_fixed_q8"
+ },
+ "H-I-K-02": {
+  "A": "B_fixed_q6k",
+  "B": "C_fixed_q8",
+  "C": "A_baseline"
+ },
+ "H-I-K-03": {
+  "A": "A_baseline",
+  "B": "B_fixed_q6k",
+  "C": "C_fixed_q8"
+ },
+ "H-I-K-04": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-I-K-05": {
+  "A": "C_fixed_q8",
+  "B": "A_baseline",
+  "C": "B_fixed_q6k"
+ },
+ "H-I-K-06": {
+  "A": "A_baseline",
+  "B": "C_fixed_q8",
+  "C": "B_fixed_q6k"
+ }
+}
