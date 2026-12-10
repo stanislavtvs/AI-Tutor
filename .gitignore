@@ -15,3 +15,4 @@ models/*.gguf
 experiments/**/*.gguf
 *.tmp
 kaggle/kernels/
+.venv-audit/

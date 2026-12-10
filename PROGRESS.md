@@ -81,3 +81,19 @@
 * FINAL_REPORT.md, EXPERIMENTS.md, PITCH.md (+ demo/), RELEASE_NOTES.md (черновик), чек-лист обновлены.
 * Владельцу: (1) открыть доступ организаторам к Kaggle `ai-tutor-final`, вставить ссылку в README;
   (2) подтвердить и создать релиз v1.0 с `models/model.gguf` (команда в RELEASE_NOTES.md); (3) отправить форму.
+
+## 2026-12-10 12:00 — офлайн-проверка и подготовка к аудиту
+
+* Организаторы подтвердили: во время работы модель не должна получать данные из сети/сторонних API.
+* `scripts/verify_offline.sh` на финальном образе `ai-tutor:final-arm64`:
+  * `--network none`, в контейнере только `lo`; TCP к 1.1.1.1/8.8.8.8 — «Network is unreachable», DNS не резолвится;
+  * sha256 модели в контейнере = Kaggle `ai-tutor-final` (d7e6c1c8…), ≠ базовой `/opt/models/base.gguf` (c09b57af…);
+  * llama-server `/props.model_path` = `/srv/tutor/models/model.gguf`, лог entrypoint без отката на базовую;
+  * официальный бенч на полном check.csv изнутри контейнера: JSON 100%, утечки 0%, язык 100%, 6.38 с / p95 8.40 с;
+    ответы совпали с официальным BENCH_REPORT 100/100.
+* В образе нет torch/transformers/openai/anthropic; GGUF только дообученный + базовый из базового образа.
+* AI_USAGE.md: добавлен ChatGPT (ТЗ, архитектурные рекомендации, координация) и Codex (аудит).
+* Подготовка к аудиту: AGENTS.md, AUDIT.md, requirements-audit.txt, `scripts/make_manifest.py` +
+  `artifacts_manifest.json`; GGUF защищены от записи, резервная копия жёсткими ссылками в
+  `/home/alabala/hackathons/artifacts-final-2026-12-10/`, локальный тег `audit-baseline-2026-12-10`.
+  Модель и результаты не менялись, обучение не запускалось.

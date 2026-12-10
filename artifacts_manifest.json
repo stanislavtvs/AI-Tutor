@@ -1,0 +1,138 @@
+{
+ "final_model_sha256": "d7e6c1c8920081ba01d8098aadb79c8bb01be609ec787dac71b203c3392baa0c",
+ "note": "models/model.gguf = runs/ai-tutor-final/model.gguf (Kaggle ai-tutor-final, Q6_K)",
+ "files": {
+  "models/model.gguf": {
+   "sha256": "d7e6c1c8920081ba01d8098aadb79c8bb01be609ec787dac71b203c3392baa0c",
+   "bytes": 629741696
+  },
+  "runs/ai-tutor-final/model.gguf": {
+   "sha256": "d7e6c1c8920081ba01d8098aadb79c8bb01be609ec787dac71b203c3392baa0c",
+   "bytes": 629741696
+  },
+  "runs/ai-tutor-final/runs/final/gguf/model-q4_k_m.gguf": {
+   "sha256": "20db43ec5d51c39b74be2d660007da0d09b06d77a74792b6bc370ea30e24462c",
+   "bytes": 534701696
+  },
+  "runs/ai-tutor-final/runs/final/gguf/model-q5_k_m.gguf": {
+   "sha256": "b20c1f40bf04306935ba855b2cd39679e6f3215eac8eb6d7fa740d165fe8560c",
+   "bytes": 580781696
+  },
+  "runs/ai-tutor-final/runs/final/gguf/model-q6_k.gguf": {
+   "sha256": "d7e6c1c8920081ba01d8098aadb79c8bb01be609ec787dac71b203c3392baa0c",
+   "bytes": 629741696
+  },
+  "runs/ai-tutor-final/runs/final/gguf/model-q8_0.gguf": {
+   "sha256": "39acf606116c77b1bc15d0084933272fbcfda2fa2584158b3b868a10355adf21",
+   "bytes": 811841152
+  },
+  "runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q4_k_m.gguf": {
+   "sha256": "60c2fd082265916bfb0a7dc5a76f138a8d6f4603d67b5c55891cf6f150487556",
+   "bytes": 534701696
+  },
+  "runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q5_k_m.gguf": {
+   "sha256": "fa65eaa0494d031cbffcc0cc402be6db7ea87a3378c7239e44108f69e14d02a0",
+   "bytes": 580781696
+  },
+  "runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q6_k.gguf": {
+   "sha256": "c8e95370420b32cfb33fd6d0fece4349a4674aa8ed533ae1b3fd9ae82545cfa7",
+   "bytes": 629741696
+  },
+  "runs/ai-tutor-r16/runs/exp1_lora_r16/gguf/model-q8_0.gguf": {
+   "sha256": "374521d71a9657242f44adc4866efea55ea8a80be5377180a358230270c685fe",
+   "bytes": 811841152
+  },
+  "runs/ai-tutor-r16/runs/exp3_lora_r16_synth/gguf/model-q4_k_m.gguf": {
+   "sha256": "bc04b898d30905df17dc84a4db22051f4c9efec672fda502fa4bb76c9679b427",
+   "bytes": 534701696
+  },
+  "runs/ai-tutor-r16/runs/exp3_lora_r16_synth/gguf/model-q8_0.gguf": {
+   "sha256": "0441461df60c16f9249cc24b6bc15383bf1e176be9b758e38c45f12e3917c70f",
+   "bytes": 811841152
+  },
+  "runs/ai-tutor-r64full/runs/exp2_lora_r64/gguf/model-q4_k_m.gguf": {
+   "sha256": "bac33e72886d81aa99791065e757ca6bce01703bf0883fa58b2393d56ff73ba3",
+   "bytes": 534701696
+  },
+  "runs/ai-tutor-r64full/runs/exp2_lora_r64/gguf/model-q8_0.gguf": {
+   "sha256": "125eacb53b5fb22032e96aa804c07d5fda8f4b4f6f59c428a979c60100ecdc5e",
+   "bytes": 811841152
+  },
+  "runs/ai-tutor-r64full/runs/exp4_full/gguf/model-q4_k_m.gguf": {
+   "sha256": "3747ea616cd2e2fd13dc742241498587d1f6afe35b1be3323c3e0da0cdf8650c",
+   "bytes": 534701696
+  },
+  "runs/ai-tutor-r64full/runs/exp4_full/gguf/model-q8_0.gguf": {
+   "sha256": "b30aceae1aa43db211dbcade6a580b91cf32e96ee7444ef3a11dc16d8473ea63",
+   "bytes": 811841152
+  },
+  "runs/ai-tutor-final/results.json": {
+   "sha256": "b0d2f5c2681ca67e26a72e883a2ac5c4ea1662737fdc06540b6e09abd320b426",
+   "bytes": 7870
+  },
+  "runs/ai-tutor-r16/results.json": {
+   "sha256": "74b9f8143cf511bbaeefacb300376640d1d8b46bdd65296244928bb8dce560de",
+   "bytes": 14170
+  },
+  "runs/ai-tutor-r64full/results.json": {
+   "sha256": "80e6e7fc926bc5f4a6eb88a2cd3149ee73dbf770da08eb9478879227516a12c3",
+   "bytes": 12250
+  },
+  "runs/fake/results.json": {
+   "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+   "bytes": 3
+  },
+  "data/train.csv": {
+   "sha256": "8a2d85de67f5954613bdf43cd5cb3bafd3e779ef7bbb2a1f0f23cd6a4e8c9b4e",
+   "bytes": 1668375
+  },
+  "data/check.csv": {
+   "sha256": "5ecefcbeddee0d0d1c3fe2a996ffec95b9861f2573033dd0220ccaf5c33270ba",
+   "bytes": 83835
+  },
+  "data/synthetic/chemistry.csv": {
+   "sha256": "50d56d80aea36f13454e95551af9562cdf0ac8535e8d04991b1721799b600e8c",
+   "bytes": 365494
+  },
+  "data/synthetic/physics.csv": {
+   "sha256": "a04abac3bcdc0ea24eabd08a6bf929f2a48e1313184850f336c2e86cdaf57447",
+   "bytes": 397869
+  },
+  "configs/exp1_lora_r16.json": {
+   "sha256": "2c4bb32204dc3774b888f322bbc8b308668f8bc05ca8a8e9f95a16bda0be48d8",
+   "bytes": 360
+  },
+  "configs/exp2_lora_r64.json": {
+   "sha256": "a355eea3b815712c5119e840e7b05fa6ddc4226ef57d6a2c4756913de0feef6b",
+   "bytes": 341
+  },
+  "configs/exp3_lora_r16_synth.json": {
+   "sha256": "4dd2c6257cfda3105f5e9a47b0269e3b070e03ed882727e5bf6d8d78436b2437",
+   "bytes": 347
+  },
+  "configs/exp4_full.json": {
+   "sha256": "56eb5a30042bedfb712ec12c4986d213128b0355c224afc25ca23028479600c3",
+   "bytes": 306
+  },
+  "configs/final.json": {
+   "sha256": "3f8707b46dc3457f06ec5d1d24c2885b7799942ccb3be4f745a130f666adc413",
+   "bytes": 514
+  },
+  "configs/smoke.json": {
+   "sha256": "5f016dfb46eaecb0bd7cabfd05652dddabbc640e6d34cc06553b81775b950eec",
+   "bytes": 191
+  },
+  "BENCH_REPORT.md": {
+   "sha256": "2c22b74aa5a96d16cafd14eb410267bc6e29d736b4f712d7879d31b5c95f059d",
+   "bytes": 100994
+  },
+  "experiments/offline_check/BENCH_REPORT_offline.md": {
+   "sha256": "2db69ad038baa6c83e647a6cb82a564793d9a0d71e0c13678543c602bbae8d0c",
+   "bytes": 100949
+  },
+  "kaggle/ai-tutor-train.ipynb": {
+   "sha256": "1330f8a1734d1bf8a92c797ea6359c071ad6ddf8f36dcf19f91b7a506b29ff59",
+   "bytes": 6632
+  }
+ }
+}

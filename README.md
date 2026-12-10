@@ -14,6 +14,8 @@
 | Отчёт бенча | [`BENCH_REPORT.md`](BENCH_REPORT.md) — полный прогон `data/check.csv` |
 | Эксперименты | [`EXPERIMENTS.md`](EXPERIMENTS.md), [`EXPERIMENTS_TABLE.md`](EXPERIMENTS_TABLE.md), итог — [`FINAL_REPORT.md`](FINAL_REPORT.md) |
 | ИИ-инструменты | [`AI_USAGE.md`](AI_USAGE.md) |
+| Офлайн-проверка | `scripts/verify_offline.sh` → [`experiments/offline_check/`](experiments/offline_check): образ без сети, sha256 модели в контейнере, полный бенч |
+| Аудит | [`AUDIT.md`](AUDIT.md) (утверждения → доказательства → команды), правила для агентов — [`AGENTS.md`](AGENTS.md), sha256 артефактов — `artifacts_manifest.json` |
 
 ## Подход
 
