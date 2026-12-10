@@ -123,7 +123,7 @@
    "bytes": 191
   },
   "BENCH_REPORT.md": {
-   "sha256": "2c22b74aa5a96d16cafd14eb410267bc6e29d736b4f712d7879d31b5c95f059d",
+   "sha256": "0babfa3d79af6dcabda2123e8b665b9fc88a288209b0136b0adefdfb188aef29",
    "bytes": 100994
   },
   "experiments/offline_check/BENCH_REPORT_offline.md": {
@@ -133,6 +133,30 @@
   "kaggle/ai-tutor-train.ipynb": {
    "sha256": "1330f8a1734d1bf8a92c797ea6359c071ad6ddf8f36dcf19f91b7a506b29ff59",
    "bytes": 6632
+  },
+  "models/model.gguf.sha256": {
+   "sha256": "3ef68db744580dd87f5e476a52535f012f3fe745b91ddb62aefe2ce4a5f26d7a",
+   "bytes": 77
+  },
+  "audit/AUDIT_REPORT.md": {
+   "sha256": "24f3c406a01464aa09c2fd5284b1a1cc7ba3700a43dbee9d8844ed742f36c9a1",
+   "bytes": 34488
+  },
+  "devsets/dev.jsonl": {
+   "sha256": "c5dedaf99da69a81e38bfd57040e25a560f8179e5a63572cd19543dd5d42d3af",
+   "bytes": 27098
+  },
+  "devsets/holdout.jsonl": {
+   "sha256": "b42ee8147dbf4c2ca9ecf298d0aa0bb2021bd9e246434e8a1528f9cf4183d570",
+   "bytes": 30524
+  },
+  "devsets/holdout_equiv.jsonl": {
+   "sha256": "bdbe5c0d57bb5703df2f29ee39a177239350e4ce6a0b33ee0f37da15cf27a5fd",
+   "bytes": 8136
+  },
+  "experiments/remediation/offline_final/BENCH_REPORT_offline.md": {
+   "sha256": "9c22b8027899917e4c5c255c43638854ba63c3e8596dfeb4345d39aaf7a44c7b",
+   "bytes": 100949
   }
  }
 }
